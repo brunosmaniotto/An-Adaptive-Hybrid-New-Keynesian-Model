@@ -142,20 +142,22 @@ class ThreeRuleLearner:
 
     TF forecast: pi_{t-1} + (pi_{t-1} - pi_{t-2}).
     The rule with the lowest loss plus complexity cost wins; ties go to the
-    simpler rule. Costs: 0 for CB, eps_bl for BL, eps_tf for TF.
+    simpler rule. Costs: 0 for CB, eps_bl for BL, eps_tf for TF. With gamma
+    set, choice is logit in loss plus cost.
     """
 
     def __init__(self, k=3, eta=0.10, eps_bl=6.25e-6, eps_tf=1.25e-5,
-                 pi_star=0.005, cb0=1.0, bl0=0.0):
+                 pi_star=0.005, cb0=1.0, bl0=0.0, gamma=None):
         self.k, self.eta = int(k), eta
         self.eps_bl, self.eps_tf, self.pi_star = eps_bl, eps_tf, pi_star
         self.cb, self.bl = float(cb0), float(bl0)
         self.tf = 1.0 - self.cb - self.bl
+        self.gamma = gamma
         self.hist: List[float] = []
 
     def copy(self):
         c = ThreeRuleLearner(self.k, self.eta, self.eps_bl, self.eps_tf,
-                             self.pi_star, self.cb, self.bl)
+                             self.pi_star, self.cb, self.bl, self.gamma)
         c.hist = list(self.hist)
         return c
 
@@ -185,15 +187,84 @@ class ThreeRuleLearner:
             del self.hist[0]
         L_cb, L_bl, L_tf = self.losses()
         adj = (L_cb, L_bl + self.eps_bl, L_tf + self.eps_tf)
-        win = 0
-        if adj[1] < adj[win]:
-            win = 1
-        if adj[2] < adj[win]:
-            win = 2
+        if self.gamma is None:
+            win = 0
+            if adj[1] < adj[win]:
+                win = 1
+            if adj[2] < adj[win]:
+                win = 2
+            p = [float(win == j) for j in range(3)]
+        else:   # logit choice over the three rules
+            m = min(adj)
+            w = [math.exp(-min(700.0, self.gamma * (a - m))) for a in adj]
+            tot = sum(w)
+            p = [x / tot for x in w]
         e = self.eta
-        self.cb = (1 - e) * self.cb + e * (win == 0)
-        self.bl = (1 - e) * self.bl + e * (win == 1)
+        self.cb = (1 - e) * self.cb + e * p[0]
+        self.bl = (1 - e) * self.bl + e * p[1]
         self.tf = 1.0 - self.cb - self.bl
+
+
+class ExperienceLearner:
+    """Three rules: target (CB), experience (EX), last inflation (BL).
+
+    The experience rule forecasts a slow-moving average of past inflation,
+    m_t = (1 - g) m_{t-1} + g pi_{t-1}, as in learning from experience. It is an
+    anchor that agents built themselves: it does not respond to last quarter's
+    inflation, but it drifts toward whatever inflation has been delivered.
+    Losses over a k-quarter window; cost 0 for CB, eps_ex for EX, eps_bl for
+    BL; logit choice if gamma is set, otherwise the lowest loss wins.
+    """
+
+    def __init__(self, k=3, eta=0.10, eps_ex=6.25e-6, eps_bl=6.25e-6,
+                 pi_star=0.005, cb0=1.0, ex0=0.0, gain=0.03, m0=None, gamma=None):
+        self.k, self.eta = int(k), eta
+        self.eps_ex, self.eps_bl, self.pi_star = eps_ex, eps_bl, pi_star
+        self.cb, self.ex = float(cb0), float(ex0)
+        self.bl = 1.0 - self.cb - self.ex
+        self.gain, self.gamma = gain, gamma
+        self.m = pi_star if m0 is None else float(m0)
+        self.last = None
+        self.err = []            # per-period squared errors (cb, ex, bl)
+
+    def copy(self):
+        c = ExperienceLearner(self.k, self.eta, self.eps_ex, self.eps_bl,
+                              self.pi_star, self.cb, self.ex, self.gain, self.m,
+                              self.gamma)
+        c.last, c.err = self.last, list(self.err)
+        return c
+
+    def seed(self, pi0):
+        self.last = float(pi0)
+
+    def coeffs(self):
+        return (self.cb * self.pi_star + self.ex * self.m, self.bl, 0.0)
+
+    def shares(self):
+        return (self.cb, self.ex, self.bl)
+
+    def update(self, pi_t):
+        pi_t = float(pi_t)
+        self.err.append(((pi_t - self.pi_star) ** 2, (pi_t - self.m) ** 2,
+                         (pi_t - self.last) ** 2))
+        if len(self.err) > self.k:
+            del self.err[0]
+        L = [sum(e[j] for e in self.err) for j in range(3)]
+        adj = (L[0], L[1] + self.eps_ex, L[2] + self.eps_bl)
+        if self.gamma is None:
+            win = min(range(3), key=lambda j: (adj[j], j))
+            p = [float(win == j) for j in range(3)]
+        else:
+            mn = min(adj)
+            w = [math.exp(-min(700.0, self.gamma * (a - mn))) for a in adj]
+            tot = sum(w)
+            p = [x / tot for x in w]
+        e = self.eta
+        self.cb = (1 - e) * self.cb + e * p[0]
+        self.ex = (1 - e) * self.ex + e * p[1]
+        self.bl = 1.0 - self.cb - self.ex
+        self.m = (1 - self.gain) * self.m + self.gain * pi_t
+        self.last = pi_t
 
 
 # =============================================================================

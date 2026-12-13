@@ -1,6 +1,12 @@
 """Wave 1 survival check: recompute every headline claim with the unified solver.
 
-Run from the project root:  python code/diagnostics/wave1_survival.py [epsilon]
+Run from the project root:
+
+    python code/diagnostics/wave1_survival.py [epsilon] [g]
+
+g, if given, switches the baseline to logit switching with intensity of choice
+gamma = g / epsilon (so at equal losses the target rule is chosen with
+probability 1 / (1 + exp(-g))). Without g the baseline is winner-takes-all.
 """
 import sys, pickle
 from pathlib import Path
@@ -11,12 +17,14 @@ from parameters import get_default_params
 from solver import solve, innovations_for_levels, WindowLearner, DiscountLearner
 
 EPS = float(sys.argv[1]) if len(sys.argv) > 1 else 6.25e-6
+G = float(sys.argv[2]) if len(sys.argv) > 2 else None
+GAMMA = None if G is None else G / EPS
 A = lambda x: 400 * x
 PS = 0.005
 FAILS = []
 
 def P(**kw):
-    p = get_default_params(); p['epsilon'] = EPS; p.update(kw); return p
+    p = get_default_params(); p['epsilon'] = EPS; p['gamma'] = GAMMA; p.update(kw); return p
 
 def S(name, p, T, **kw):
     r = solve(p, T, **kw)
@@ -28,7 +36,7 @@ def loss(r, wy, start=1, end=None):
     d = r.pi[start:end] - PS
     return float(np.sum(d ** 2 + wy * r.y[start:end] ** 2))
 
-print(f"=== epsilon = {EPS:g} ===")
+print(f"=== epsilon = {EPS:g}, switching = {'hard' if G is None else f'logit g={G:g}'} ===")
 # C. Oil shocks
 for th in (0.2, 1.0):
     e = np.zeros(25); e[1] = 0.01
@@ -98,10 +106,10 @@ for wy, wl in ((0.25, 'w=0.25 (as coded)'), (0.25/16, 'w=0.25/16 (annualized-equ
 # Baseline learning rule on constant inflation: where is the de-anchoring threshold?
 out = []
 for ann in (0.0, 1.0, 1.25, 1.5, 2.5, 2.75, 3.0, 4.0):
-    lw = WindowLearner(3, 0.1, EPS, PS, None, 0.9); lw.seed(ann/400)
-    ld = DiscountLearner(0.8, 0.1, EPS, PS, None, 0.9); ld.seed(ann/400)
+    lw = WindowLearner(3, 0.1, EPS, PS, GAMMA, 0.9); lw.seed(ann/400)
+    ld = DiscountLearner(0.8, 0.1, EPS, PS, GAMMA, 0.9); ld.seed(ann/400)
     for _ in range(160): lw.update(ann/400); ld.update(ann/400)
-    out.append(f"{ann}%: k3 {lw.theta:.0f} / d.8 {ld.theta:.0f}")
+    out.append(f"{ann}%: k3 {lw.theta:.2f} / d.8 {ld.theta:.2f}")
 print("constant inflation vs 2% target, final theta (baseline k=3 / discount 0.8): " + "; ".join(out))
 from collections import Counter
 c = Counter(n for n, *_ in FAILS)
