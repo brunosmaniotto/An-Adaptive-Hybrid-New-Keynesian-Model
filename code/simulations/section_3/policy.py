@@ -1,0 +1,124 @@
+"""Section 5 of the rebuilt paper: two policy results.
+
+A. The option to wait. A cost-push shock arrives and the central bank does not
+   know whether it will last. "Respond" follows the baseline rule. "Wait"
+   leaves inflation out of the rule for four or eight quarters (the response
+   to the output gap stays), then returns to the baseline rule; the wait is
+   known to rational agents. Loss is compared at three levels of initial
+   credibility and in the textbook model.
+
+B. Bringing inflation down. Inflation has been at 10 percent for ten years, so
+   almost nobody forecasts with the target. No further shocks. Policies differ
+   in the response to inflation: the baseline rule, a large response, a large
+   response for two years, and a gradual increase. A second run of each policy
+   freezes the shares, to show what re-anchoring contributes on the way down.
+
+Loss: sum over quarters of the squared inflation gap (points, annual rate)
+plus W times the squared output gap (percent), W = 0.25 in the baseline and
+W = 4 as the alternative (the weight used in the thesis version).
+
+Run from the project root: python code/simulations/section_3/policy.py
+"""
+import sys
+import math
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'code' / 'models'))
+from parameters import get_default_params   # noqa: E402
+from solver import solve, WindowLearner     # noqa: E402
+
+P = get_default_params()
+PS, EPS, G = P['pi_star'], P['epsilon'], P['gamma']
+REST = 1.0 / (1.0 + math.exp(-G * EPS))
+T = 120
+
+
+def loss(r, w=0.25):
+    return float(((400 * (r.pi[1:] - PS)) ** 2).sum() + w * ((100 * r.y[1:]) ** 2).sum())
+
+
+# ---------------------------------------------------------------- A
+rows = []
+SIZE = 0.005                      # two points at an annual rate
+for shock, rho in (('transitory', 0.0), ('persistent', 0.85)):
+    for label, lam, th0 in (('textbook', 1.0, REST), ('high', None, REST), ('medium', None, 0.5), ('low', None, 0.2)):
+        p = dict(P)
+        if lam is not None:
+            p['lambda_fire'] = lam
+        eu = np.zeros(T); eu[1] = SIZE
+        res = {0: solve(p, T, eu=eu, rho_u=rho, theta0=th0)}
+        for n in (4, 8):
+            path = [0.0] * (n + 1) + [P['phi_pi']] * (T - n - 1)
+            res[n] = solve(p, T, eu=eu, rho_u=rho, theta0=th0, phi_pi_path=path)
+        assert all(r.converged for r in res.values())
+        row = dict(shock=shock, economy=label, initial_share=round(th0, 2),
+                   loss_respond=round(loss(res[0]), 1))
+        for n in (4, 8):
+            row[f'wait{n}_loss_change_pct'] = round(100 * (loss(res[n]) / loss(res[0]) - 1), 1)
+            row[f'wait{n}_loss_change_pct_alt'] = round(100 * (loss(res[n], 4.0) / loss(res[0], 4.0) - 1), 1)
+        row['trough_respond'] = round(100 * res[0].y.min(), 2)
+        row['trough_wait4'] = round(100 * res[4].y.min(), 2)
+        row['peak_respond'] = round(400 * res[0].pi.max(), 2)
+        row['peak_wait4'] = round(400 * res[4].pi.max(), 2)
+        rows.append(row)
+A = pd.DataFrame(rows)
+
+# ---------------------------------------------------------------- B
+def start(frozen):
+    lr = WindowLearner(P['k'], P['eta'], EPS, PS, G, REST)
+    lr.seed(PS)
+    for _ in range(40):
+        lr.update(0.025)
+    if frozen:
+        lr.eta = 0.0
+    return lr
+
+
+POLICIES = (('baseline rule (1.5)', [1.5] * T),
+            ('gradual (1.5 to 3.5 over five years)', [1.5 + 2.0 * min(1.0, t / 20) for t in range(T)]),
+            ('large (3.5)', [3.5] * T),
+            ('large for two years, then baseline', [3.5] * 9 + [1.5] * (T - 9)),
+            ('very large (5)', [5.0] * T))
+rows = []
+for name, path in POLICIES:
+    for frozen in (False, True):
+        r = solve(dict(P), T, learner=start(frozen), pi0=0.025, seed=False, phi_pi_path=path)
+        assert r.converged
+        a = 400 * r.pi
+        away = np.where(abs(a[1:] - 2.0) >= 0.5)[0]
+        rows.append(dict(policy=name, shares='frozen' if frozen else 'free',
+                         quarters_back=int(away[-1] + 2) if len(away) else 1,
+                         output_lost=round(-100 * r.y[1:].sum() / 4, 2),
+                         trough=round(100 * r.y.min(), 2),
+                         quarters_to_half_share=next((t for t in range(T) if r.theta[t] > 0.5), None),
+                         loss=round(loss(r), 0), loss_alt=round(loss(r, 4.0), 0)))
+B = pd.DataFrame(rows)
+
+# ---------------------------------------------------------------- C
+# What the regained credibility is worth: the same persistent cost-push shock
+# arrives five years into each disinflation. Extra loss relative to the run
+# without it, and the share on the target when it arrives.
+rows = []
+for name, path in POLICIES:
+    r0 = solve(dict(P), T, learner=start(False), pi0=0.025, seed=False, phi_pi_path=path)
+    eu = np.zeros(T); eu[20] = SIZE
+    r1 = solve(dict(P), T, eu=eu, rho_u=0.85, learner=start(False), pi0=0.025, seed=False, phi_pi_path=path)
+    assert r0.converged and r1.converged
+    a1 = 400 * r1.pi[20:]
+    rows.append(dict(policy=name, share_when_shock_arrives=round(r0.theta[19], 2),
+                     extra_loss=round(loss(r1) - loss(r0), 0),
+                     extra_loss_alt=round(loss(r1, 4.0) - loss(r0, 4.0), 0),
+                     peak_after_shock=round(a1.max(), 2),
+                     quarters_above_3=int((a1 > 3.0).sum())))
+C = pd.DataFrame(rows)
+
+out = ROOT / 'output' / 'simulations' / 'section_3'
+out.mkdir(parents=True, exist_ok=True)
+A.to_csv(out / 'policy_wait.csv', index=False)
+B.to_csv(out / 'policy_disinflation.csv', index=False)
+C.to_csv(out / 'policy_second_shock.csv', index=False)
+pd.set_option('display.width', 250)
+print(A.to_string(index=False)); print(); print(B.to_string(index=False)); print(); print(C.to_string(index=False))

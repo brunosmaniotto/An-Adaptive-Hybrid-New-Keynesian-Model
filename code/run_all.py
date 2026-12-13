@@ -97,6 +97,7 @@ def main():
         run_script(sim_dir / 'section_4_rebuild/analytics_check.py', "Section 4: Closed-form results")
         run_script(sim_dir / 'section_3/three_model_comparison.py', "Section 3: Kinked curve and rule switching")
         run_script(sim_dir / 'section_3/episodes.py', "Rebuilt Section 4: textbook model against rule switching")
+        run_script(sim_dir / 'section_3/policy.py', "Rebuilt Section 5: waiting, and bringing inflation down")
         
         # Appendices
         run_script(sim_dir / 'appendix_B/reanchoring.py', "Fig B1: Reanchoring")
