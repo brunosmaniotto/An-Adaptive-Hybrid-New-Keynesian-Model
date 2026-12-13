@@ -113,6 +113,7 @@ def main():
 
         emp_dir = CODE_DIR / 'empirical'
         run_script(emp_dir / 'section_2/persistence_analysis.py', "Fig 5: Persistence Analysis")
+        run_script(emp_dir / 'survey_test/evidence.py', "Rebuilt Section 7: surveys and persistence")
         
         # Appendix D Robustness
         run_script(emp_dir / 'appendix_D/kalman_comparison.py', "Table D1: Kalman Robustness")

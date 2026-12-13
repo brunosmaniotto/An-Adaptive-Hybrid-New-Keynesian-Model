@@ -55,7 +55,7 @@ The same state changes what monetary policy has to do. With the share on the tar
 \]
 where $B$ is the fraction of a permanent rise in inflation that reaches average expectations. With no credibility, $B=1$ and the condition is the Taylor principle. As credibility rises the bar falls, and once more than \N{thetastarpct} percent of the boundedly rational agents are on the target, any policy rule is stable in our calibration. Anchored expectations do the stabilizing work that the textbook model assigns to the interest rate. The reverse also holds, and it is the uncomfortable half: a central bank that lets credibility run down finds that the same rule that was more than enough has become barely enough.
 
-The remaining sections use the model on familiar ground, always against the textbook model with the same parameters and shocks. The mechanism works in both directions, and Section \ref{sec:episodes} is organized around that. A fall in demand that sends the textbook model into deflation leaves inflation near \N{ep.demanddown.switching.trough} percent in ours, and a rise of the same size is muted in the same way. In both cases credibility is run down while inflation hardly moves, and what follows depends on it: the same shock then lasts longer, and a sequence of shocks leaves a slow last mile. A Phillips curve that steepens when the economy is hot, the modification of \citet{benigno2023baaack}, changes the answer for the rise and leaves the fall exactly as in the textbook model. Section \ref{sec:policy} draws two lessons for policy. A central bank with credibility can wait a year to learn what kind of shock it faces at no cost, and one without it cannot. And a large, temporary tightening brings credibility back years earlier than a gradual one, at the price of a deeper recession; credibility is what a disinflation buys, not what makes it cheap. Taking inflation below the target to speed this up does not pay: once inflation is under the band the target rule fails from the other side, and credibility is lost a second time. A final set of exercises changes one element of the menu of rules at a time: a third rule that extrapolates the trend gives inertial inflation and a point after which the usual policy response no longer works; a longer memory gives scars that outlast the episode; a rule based on one's own experience gives inflation that stays below target after a long stay near zero.
+The remaining sections use the model on familiar ground, always against the textbook model with the same parameters and shocks. The mechanism works in both directions, and Section \ref{sec:episodes} is organized around that. A fall in demand that sends the textbook model into deflation leaves inflation near \N{ep.demanddown.switching.trough} percent in ours, and a rise of the same size is muted in the same way. In both cases credibility is run down while inflation hardly moves, and what follows depends on it: the same shock then lasts longer, and a sequence of shocks leaves a slow last mile. A Phillips curve that steepens when the economy is hot, the modification of \citet{benigno2023baaack}, changes the answer for the rise and leaves the fall exactly as in the textbook model. Section \ref{sec:policy} draws two lessons for policy. A central bank with credibility can wait a year to learn what kind of shock it faces at no cost, and one without it cannot. And a large, temporary tightening brings credibility back years earlier than a gradual one, at the price of a deeper recession; credibility is what a disinflation buys, not what makes it cheap. Taking inflation below the target to speed this up does not pay: once inflation is under the band the target rule fails from the other side, and credibility is lost a second time. A final set of exercises changes one element of the menu of rules at a time: a third rule that extrapolates the trend gives inertial inflation and a point after which the usual policy response no longer works; a longer memory gives scars that outlast the episode; a rule based on one's own experience gives inflation that stays below target after a long stay near zero. Section \ref{sec:evidence} sets two implications against U.S. data without fitting the switching rule. The rule tracks what households say they expect from the disinflation of the 1980s to the inflation of 2021 to 2023, and it does not describe professional forecasters.
 
 We do not claim that the model explains these episodes. It has three equations and one friction. The claim is narrower: on each of these questions the model with the friction moves away from the textbook model in the direction of the data, with parameters fixed in advance, and the comparison isolates what the friction contributes. Where the friction does not help we say so. It does not describe the forecasts of professionals, which adjust smoothly, and it does not describe the distribution of household answers.
 
@@ -508,12 +508,53 @@ The third variation gives agents an anchor of their own making. Besides the targ
 
 Repeat the experiment of Table \ref{tab:away}. After ten years at zero inflation the baseline takes \N{backlo40} quarters to bring inflation within half a point of the target, and after twenty years \N{backlo80}: once nobody uses the target there is nothing more to lose. With the experience rule the numbers are \N{ex.lo.40.back} and \N{ex.lo.80.back} quarters, and they grow with the length of the stay, because the average keeps moving toward zero. On the high side the return from ten years at 10 percent takes \N{ex.hi.40.back} quarters instead of \N{backhi40} and costs \N{ex.hi.40.out} percent of output instead of \N{cost40}. This is the version of the model that speaks to economies in which inflation stayed below the target for many years after policy had turned expansionary, Japan being the usual example. As in Section \ref{sec:state}, no lower bound on the interest rate is involved.
 
-\section*{Sections still to be written}
+\section{Two checks against data}
+\label{sec:evidence}
 
-\begin{enumerate}
-\item[7.] \textbf{Evidence.} Persistence of U.S. inflation by regime; household expectations out of sample; what the model does not fit (professional forecasts, the distribution of household answers).
-\item[8.] \textbf{Conclusion.}
-\end{enumerate}
+The model is an illustration and we do not estimate it. Two of its implications can still be set against U.S. data with the parameters of Table \ref{tab:cal} and nothing fitted in the switching rule. Neither is a test of the model as a whole, and both have clear limits.
+
+\subsection{Survey expectations}
+
+The forecast of the boundedly rational agents is $\theta_t\pi^*+(1-\theta_t)\pi_{t-1}$. We run the learner of Section \ref{sec:model} on quarterly consumer price inflation with a target of 2 percent, so that $\theta_t$ depends only on inflation up to the quarter before, and compare three one-regressor models of the median one-year expectation in a survey. The first gives lagged inflation a fixed weight. The second uses the model's regressor, $(1-\theta_t)(\pi_{t-1}-\pi^*)$. The third is adaptive expectations, a constant-gain average of past inflation with the gain chosen in the training sample. Each is estimated on a training sample and scored on the quarters after it. Inflation is the series forecasters saw: the previous-quarter figure reported in the Survey of Professional Forecasters from 1981, and the consumer price index before.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Median one-year inflation expectations out of sample}
+\label{tab:surveys}
+\small
+\begin{tabular}{llccccc}
+\toprule
+ & & \multicolumn{3}{c}{Root mean squared error} & \multicolumn{2}{c}{Switching better than} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}
+Survey & Estimated / scored & Fixed & Switching & Gain & Fixed & Gain \\
+\midrule
+\input{tab_surveys}
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Households: Michigan Surveys of Consumers, from 1978. Professionals: Survey of Professional Forecasters, from 1981. Errors in points, on the scored quarters. Last two columns: number of settings, out of \N{evr.settings}, in which the switching model has the lower error when the window (2, 3, 4 quarters), the speed of switching (0.05, 0.1, 0.2), the target (2, 2.5, 3 percent) and the lag (last quarter, last four) are varied.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+For households and the long sample the switching rule does well. Estimated up to 2007 and scored on \N{ev.long.hh.ntest} quarters from 2008, its error is \N{ev.long.hh.switch.rmse} points against \N{ev.long.hh.fixed.rmse} for a fixed weight and \N{ev.long.hh.gain.rmse} for adaptive expectations, and it is the best of the three in every one of the \N{evr.settings} variations. The estimation period contains the disinflation of the 1980s and the scoring period the inflation of 2021 to 2023, so the rule is asked to carry what it learned from one episode to another forty years later.
+
+The other three rows are the limits. Estimated on 1992 to 2019, when inflation gave nobody a reason to leave the target, the three models cannot be told apart for households (\N{ev.recent.hh.switch.rmse}, \N{ev.recent.hh.fixed.rmse} and \N{ev.recent.hh.gain.rmse}). For professional forecasters the switching rule improves on a fixed weight in the long sample, and adaptive expectations beat both by a wide margin (\N{ev.long.pro.gain.rmse} against \N{ev.long.pro.switch.rmse}) in all \N{evr.settings} variations; on the recent sample the three are close for professionals too. The rule describes the median household better than the median professional. That is the direction one would expect from a model of inattention, and it is also a reminder that the evidence comes from one survey and, in effect, from two episodes.
+
+\gap{A test on the distribution of household answers (\texttt{cross\_section\_test.py}) asked whether the share of answers near the target moves as the learner says. It did not beat a constant share. The test needs a file that has to be downloaded by hand and is not yet part of the pipeline; the result should be reported here with its numbers once it is.}
+
+\subsection{Persistence}
+
+With fewer agents on the target, inflation is more persistent (Table \ref{tab:cost}). Sorting the quarters since 1965 by the learner's share gives the same picture. In the \N{evp.all.nanch} quarters in which the share on the target is above one half, the first-order autocorrelation of quarterly inflation is \N{evp.all.anch}; in the \N{evp.all.nnot} quarters in which it is below, \N{evp.all.not}. In a regression of inflation on its lag and on the lag times $1-\theta_t$, the interaction has a coefficient of \N{evp.all.inter} with a $t$-statistic of \N{evp.all.t}. Since 1984 the two groups do not differ (\N{evp.post.anch} and \N{evp.post.not}; $t$-statistic \N{evp.post.t}). The pattern is therefore the contrast between the Great Inflation and the years after it, which the learner dates without being told, and not a separate finding inside the later period.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We started from a question about attention: which forecasting rule does a person use who would rather not think about inflation? The answer, the central bank's target for as long as it has worked and last quarter's inflation otherwise, adds one state variable to the textbook New Keynesian model. That state is the share of people who still use the target, and it has a natural reading as the credibility of the central bank.
+
+The paper's results are properties of that state. Credibility is lost with time spent away from the target and not with distance, on either side. While it is high, shocks are absorbed and policy has room, including room to wait; in closed form, even a rule that would be passive in the textbook model gives a unique stable outcome. While it is low, inflation inherits its own past, disinflation is paid for in output, and what a sharp tightening buys is an earlier return of credibility, provided inflation is not driven through the target. The same mechanism mutes a fall in demand that would produce deflation in the textbook model and then keeps inflation below the target once the public has stopped expecting it. Explanations of high inflation built on the supply side of the economy are silent there.
+
+The model is small on purpose and the claims are of the same size. It is not estimated. Announcements move only the rational agents. It has no lower bound on the interest rate, no fiscal side, and a central bank that knows the state of expectations. The switching rule fits what households say they expect across two inflations forty years apart, and does not fit professional forecasters. The friction is one of several that can make the Phillips curve backward-looking; what it adds is a reason why the degree of backward-lookingness changes, and a measure of it that a central bank can lose and has to earn back.
 
 \appendix
 \section{Proof of Proposition \ref{prop:taylor}}
