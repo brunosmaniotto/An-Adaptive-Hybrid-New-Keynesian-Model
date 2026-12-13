@@ -29,14 +29,14 @@
 \newcommand{\pit}{\hat{\pi}}
 
 \title{An Adaptive-Hybrid New Keynesian Model}
-\author{Bruno Cittolin Smaniotto\thanks{Replication material: \url{https://github.com/brunosmaniotto/An-Adaptive-Hybrid-New-Keynesian-Model}. This is a partial draft of the rebuilt paper. Sections 1 to 3 and Appendix A are written; Sections 4 to 8 are listed at the end with their planned content.}}
+\author{Bruno Cittolin Smaniotto\thanks{Replication material: \url{https://github.com/brunosmaniotto/An-Adaptive-Hybrid-New-Keynesian-Model}. This is a partial draft of the rebuilt paper. Sections 1 to 4 and Appendix A are written; Sections 5 to 8 are listed at the end with their planned content.}}
 \date{Draft of 13 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Agents in this model forecast inflation with the cheapest rule that works. The central bank's target is a single number and costs nothing to track, so agents use it while it forecasts well and fall back on last quarter's inflation when it fails. The share of agents still forecasting with the target is a measure of credibility, and it is a state variable: it falls geometrically with the time inflation spends away from the target and is rebuilt only after inflation returns. We add this one friction to the textbook New Keynesian model with a fraction of rational agents, in the spirit of the hybrid Phillips curve, and compare the two models throughout. The output cost of removing one point of inflation rises from \N{costanchored} percent of annual output when expectations are anchored to \N{costgone} percent when credibility is gone, where the textbook model has no such state. The condition for a unique stable equilibrium becomes $\phi_\pi + (1-\beta B)\phi_y/\kappa > B$, in which $B$ falls with credibility, so the Taylor principle binds only when credibility is low. The model is an illustration of a mechanism in three equations and is not meant as a quantitative account of any episode.
+\noindent Agents in this model forecast inflation with the cheapest rule that works. The central bank's target is a single number and costs nothing to track, so agents use it while it forecasts well and fall back on last quarter's inflation when it fails. The share of agents still forecasting with the target is a measure of credibility, and it is a state variable: it falls geometrically with the time inflation spends away from the target and is rebuilt only after inflation returns. We add this one friction to the textbook New Keynesian model with a fraction of rational agents, in the spirit of the hybrid Phillips curve, and compare the two models throughout. The output cost of removing one point of inflation rises from \N{costanchored} percent of annual output when expectations are anchored to \N{costgone} percent when credibility is gone, where the textbook model has no such state. The condition for a unique stable equilibrium becomes $\phi_\pi + (1-\beta B)\phi_y/\kappa > B$, in which $B$ falls with credibility, so the Taylor principle binds only when credibility is low. The mechanism is symmetric. A large fall in demand produces little disinflation and a large rise little inflation at first, and in both cases credibility is spent along the way, where a Phillips curve that steepens in booms speaks only to inflation that is too high. The model is an illustration of a mechanism in three equations and is not meant as a quantitative account of any episode.
 \end{abstract}
 
 \section{Introduction}
@@ -55,13 +55,13 @@ The same state changes what monetary policy has to do. With the share on the tar
 \]
 where $B$ is the fraction of a permanent rise in inflation that reaches average expectations. With no credibility, $B=1$ and the condition is the Taylor principle. As credibility rises the bar falls, and once more than \N{thetastarpct} percent of the boundedly rational agents are on the target, any policy rule is stable in our calibration. Anchored expectations do the stabilizing work that the textbook model assigns to the interest rate. The reverse also holds, and it is the uncomfortable half: a central bank that lets credibility run down finds that the same rule that was more than enough has become barely enough.
 
-The remaining sections use the model on familiar ground, always against the textbook model with the same parameters and shocks. We look at shocks of different persistence, at the missing disinflation after 2008, at the surge of 2021 and its slow last mile, and at policy choices such as gradualism and looking through supply shocks. A final set of exercises changes one element of the menu of rules at a time: a third rule that extrapolates the trend gives inertial inflation and a point after which the usual policy response no longer works; a longer memory gives scars that outlast the episode; a rule based on one's own experience gives inflation that stays below target after a long stay near zero.
+The remaining sections use the model on familiar ground, always against the textbook model with the same parameters and shocks. The mechanism works in both directions, and Section \ref{sec:episodes} is organized around that. A fall in demand that sends the textbook model into deflation leaves inflation near \N{ep.demanddown.switching.trough} percent in ours, and a rise of the same size is muted in the same way. In both cases credibility is run down while inflation hardly moves, and what follows depends on it: the same shock then lasts longer, and a sequence of shocks leaves a slow last mile. A Phillips curve that steepens when the economy is hot, the modification of \citet{benigno2023baaack}, changes the answer for the rise and leaves the fall exactly as in the textbook model. Section 5 turns to policy choices such as gradualism and looking through supply shocks. A final set of exercises changes one element of the menu of rules at a time: a third rule that extrapolates the trend gives inertial inflation and a point after which the usual policy response no longer works; a longer memory gives scars that outlast the episode; a rule based on one's own experience gives inflation that stays below target after a long stay near zero.
 
 We do not claim that the model explains these episodes. It has three equations and one friction. The claim is narrower: on each of these questions the model with the friction moves away from the textbook model in the direction of the data, with parameters fixed in advance, and the comparison isolates what the friction contributes. Where the friction does not help we say so. It does not describe the forecasts of professionals, which adjust smoothly, and it does not describe the distribution of household answers.
 
 \paragraph{Related literature.} The switching mechanism belongs to the family of \citet{brock1997}, in which agents choose among predictors according to past performance. We arrived at it from a different direction, the choice of an inattentive agent between a free forecast and a costly one, and the two routes meet. The closest paper is \citet{hommes2019}. They study a New Keynesian model in which agents switch between trusting the central bank's targets and expecting the last observation, they call the share of the first group the credibility of the central bank, and they show that with enough credibility the set of stabilizing policy rules is larger than under rational expectations. We share the two rules and the definition of credibility. We differ in four respects. Our model keeps a fraction of rational agents who understand the switching of the others, which is what makes it a hybrid and what lets rational agents amplify a loss of credibility. The target rule has an attention advantage, so that expectations re-anchor when inflation returns to target; with a symmetric choice the two rules tie at the target and credibility rests at one half. Switching is gradual, which makes credibility a slow state and gives the results on time away from target. And only inflation expectations are behavioural, so that every difference from the textbook model can be traced to one channel. \citet{cornea2019} estimate a Phillips curve with switching between a fundamentalist and a naive rule on U.S. data and find that the shares move substantially over time. \citet{degrauwe2011} and \citet{branch2009} study related heterogeneous-expectations models.
 
-\citet{gabaix2020} shows that cognitive discounting relaxes the Taylor principle. In his model the attenuation is a fixed parameter of the agents. In ours it is the state $\theta_t$, which policy affects. The literature on adaptive learning with endogenous gains \citep{carvalho2023, gati2023} also makes anchoring depend on forecast errors; there agents revise the coefficients of one forecasting model, here they change models. \citet{benigno2023baaack} change the textbook model in a different place, the slope of the Phillips curve when the labour market is tight. Section 4 puts their modification and ours in the same model and on the same shocks. The two do different jobs: theirs raises the peak of a demand-driven surge, ours lengthens the way down.
+\citet{gabaix2020} shows that cognitive discounting relaxes the Taylor principle. In his model the attenuation is a fixed parameter of the agents. In ours it is the state $\theta_t$, which policy affects. The literature on adaptive learning with endogenous gains \citep{carvalho2023, gati2023} also makes anchoring depend on forecast errors; there agents revise the coefficients of one forecasting model, here they change models. \citet{benigno2023baaack} change the textbook model in a different place, the slope of the Phillips curve when the labour market is tight. Section \ref{sec:episodes} puts their modification and ours in the same model and on the same shocks. The two do different jobs. Theirs raises the peak of a demand-driven surge and is silent when demand falls. Ours mutes both the rise and the fall and lengthens the way back.
 
 \gap{The description of \citet{hommes2019} is based on their abstract and on a machine reading of the article, and the statement about \citet{gabaix2020} on the working paper. Both have to be checked against the published texts, as do the one-line descriptions of the other papers in this section and the eight entries in \texttt{references\_new.bib} against the journals.}
 
@@ -253,10 +253,91 @@ Three remarks place the result. It is a statement about a fixed $\theta$, and cr
 
 \gap{The third remark needs the exact statements of both papers. If \citet{hommes2019} already give their condition as a function of the share, the last sentence has to be weakened to the role of rational agents.}
 
+\section{Inflation too high and too low}
+\label{sec:episodes}
+
+This section runs the textbook model and ours through the same shocks. The textbook model is ours with $\lambda=1$. Every experiment uses the parameters of Table \ref{tab:cal} and starts from the resting share on the target rule unless stated. The shocks are chosen to be simple, not to reproduce any episode.
+
+\subsection{Small shocks}
+
+When shocks are small enough to keep inflation inside the band most of the time, the two models are hard to tell apart. Under a sequence of small cost-push shocks the correlation between the two inflation paths is \N{ep.small.corr}, and the standard deviation of inflation in our model is \N{ep.small.sdratio} of that in the textbook model. The share on the target rule never falls below \N{ep.small.switching.share}. A period such as the Great Moderation is uninformative about the friction. It is also the period in which the textbook model was developed and fitted.
+
+\subsection{A rise and a fall in demand}
+
+The natural rate of interest rises by eight points at an annual rate and returns with persistence 0.9, or falls by the same amount. Table \ref{tab:demand} and Figure \ref{fig:demand} report four models: the textbook model, the textbook model with a Phillips curve whose slope is ten times higher when output is more than one percent above potential, our model, and our model with the same kink.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{A rise and a fall in demand of the same size}
+\label{tab:demand}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{Rise} & \multicolumn{2}{c}{Fall} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Peak & Quarters above 3 & Trough & Quarters below 1 & Lowest share \\
+\midrule
+\input{tab_demand}
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Peak and trough of inflation, percent a year. Lowest share: lowest share on the target rule after the rise; it is \N{ep.demanddown.switching.share} after the fall in both models with rule switching.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_demand}
+\caption{A rise and a fall in demand of the same size. Top: inflation in the textbook model, in the textbook model with a kinked Phillips curve, and with rule switching. Bottom: share of boundedly rational agents on the target rule.}
+\label{fig:demand}
+\end{figure}
+
+Three things stand out. The first is how little inflation moves in our model. After the fall in demand the textbook model reaches \N{ep.demanddown.textbook.trough} percent; ours stays at \N{ep.demanddown.switching.trough}. This is the missing disinflation. After the rise the textbook model peaks at \N{ep.demandup.textbook.peak} percent and ours at \N{ep.demandup.switching.peak}. Most agents begin by expecting the target, so the shock reaches inflation only through the output gap and through the rational minority. The smaller response of inflation is not a smaller response of the economy: because the interest rate reacts to inflation, and inflation moves less, the output gap moves more, \N{ep.demandup.switching.yhigh} percent at its peak against \N{ep.demandup.textbook.yhigh}.
+
+The second is symmetry. The two panels of the figure are mirror images for the textbook model and for ours. The kinked curve is different. It raises the peak after the rise in demand to \N{ep.demandup.kinked.peak} percent and has no effect at all after the fall, because the kink is never reached. A nonlinear Phillips curve is a theory of inflation that is too high. It has nothing to say about the opposite case. The friction studied here speaks to both with the same parameters, and the two modifications can be combined: with both, the rise in demand gives a peak of \N{ep.demandup.both.peak} percent and \N{ep.demandup.both.above} quarters above 3 percent. On its own our model makes the rise in inflation as small as the fall, which is not what was observed in 2021.
+
+The third is in the bottom panels. In our model inflation is never more than about a point from the target, but it is more than half a point away for \N{ep.demandup.switching.off} quarters, and that is enough. The share on the target rule falls from \N{thetarest} to \N{ep.demandup.switching.share}. An observer who looked only at inflation would call this economy anchored. By Table \ref{tab:cost} it is not: it has moved several rows down, and it stays there for years after the shock has faded.
+
+\subsection{Cost-push shocks}
+
+Table \ref{tab:supply} gives a cost-push shock of two points at an annual rate with three degrees of persistence.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{A cost-push shock by persistence}
+\label{tab:supply}
+\begin{tabular}{lccccccc}
+\toprule
+ & \multicolumn{3}{c}{Textbook} & \multicolumn{4}{c}{Rule switching} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+ & Peak & Quarters & Output & Peak & Quarters & Output & Lowest share \\
+\midrule
+\input{tab_supply}
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Peak: highest inflation, percent a year. Quarters: with inflation above 3 percent. Output: largest fall of the output gap, percent.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+A shock that lasts one quarter is the same in both models. A persistent one is not. In the textbook model rational agents bring the whole future of the shock forward and inflation peaks at \N{ep.persist085.textbook.peak} percent; with rule switching it peaks at \N{ep.persist085.switching.peak}. The episode is not shorter, \N{ep.persist085.switching.above} quarters above 3 percent in both, and it leaves the share on the target at \N{ep.persist085.switching.share}. Relative to the textbook model the friction trades height for length, and it leaves a state behind.
+
+That state matters for the next shock. A larger cost-push shock that arrives with the share on the target at 0.2 gives a peak of \N{ep.cred.low.peak} percent and \N{ep.cred.low.above} quarters above 3 percent; the same shock in an anchored economy gives \N{ep.cred.high.peak} and \N{ep.cred.high.above}. The time inflation takes to return after a given shock rises from \N{lag.80.quarters} quarters when the share starts at 0.8 to \N{lag.20.quarters} when it starts at 0.2. The lags of monetary policy are long and variable in this model because credibility is.
+
+The same trade appears when shocks come in sequence and policy is slow to respond. With a rise in demand followed by three cost-push shocks and a policy coefficient of 1.1, the textbook model peaks at \N{tm.mix.textbook.peak} percent and takes \N{tm.mix.textbook.down} quarters from the peak to fall below 3 percent for good. Our model peaks at \N{tm.mix.switching.peak} and takes \N{tm.mix.switching.down}. Adding the kinked curve to ours raises the peak to \N{tm.mix.both.peak} and the way down to \N{tm.mix.both.down} quarters. The last mile is slow in our model for the reason given in Section \ref{sec:state}: by the time the shocks fade, few agents are still forecasting with the target.
+
+\subsection{What an econometrician would see}
+
+Suppose data were generated by our model with the share on the target rule nearly constant, and a Phillips curve were fitted to them. With the share at 0.95 the estimated slope is \N{pc.high.slope}, the first-order autocorrelation of inflation is \N{pc.high.ar}, and the coefficient on lagged inflation in a hybrid specification is \N{pc.high.lag}. With the share at 0.2 the three numbers are \N{pc.low.slope}, \N{pc.low.ar} and \N{pc.low.lag}. The structural slope is \N{pc.true} throughout. A curve that looks flat and forward-looking in one regime and steeper and backward-looking in another is what one structural curve with a moving share produces.
+
+\subsection{What this section does not show}
+
+The experiments illustrate directions. They do not match magnitudes: the surge of 2021 was larger than our model alone produces, and the comparison above suggests that it needs a second mechanism for the peak. Two cases are outside the reach of the two-rule model and are taken up in Section 6. Inflation that feeds on itself needs a rule that extrapolates, and inflation that stays below target for decades needs an anchor that can move. For the second, Table \ref{tab:away} already gives the short version: once inflation has been low for long, it stays low for a while with no shock holding it there, and the textbook model returns to target at once.
+
 \section*{Sections still to be written}
 
 \begin{enumerate}
-\item[4.] \textbf{Familiar episodes against the textbook model.} Shocks of different persistence; oil shocks at high and low credibility; the Great Moderation; the missing disinflation as a fall in demand; the surge of 2021 and its last mile, with the kinked Phillips curve of \citet{benigno2023baaack} in the same model; lags; the estimated Phillips curve by credibility.
 \item[5.] \textbf{Policy.} The response to inflation by level of credibility; shock therapy against gradualism; looking through small supply shocks. These hold with the weight on output in the loss function set relative to annualized inflation, and reverse with the weight used in the thesis version, which will be reported.
 \item[6.] \textbf{Other gears.} A third rule that extrapolates the trend: inertial inflation, the point after which a coefficient of 1.5 no longer works, and stabilization by a change of unit of account. Longer memory: the length of a scar in closed form. A rule based on own experience: inflation below target after a long stay near zero.
 \item[7.] \textbf{Evidence.} Persistence of U.S. inflation by regime; household expectations out of sample; what the model does not fit (professional forecasts, the distribution of household answers).
