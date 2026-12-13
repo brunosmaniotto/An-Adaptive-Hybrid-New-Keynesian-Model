@@ -79,6 +79,22 @@ for r in ep.itertuples():
     N[k + '.yhigh'] = f(r.output_high, 1)
     if r.lowest_share == r.lowest_share:
         N[k + '.share'] = f(r.lowest_share)
+el = pd.read_csv(R3 / 'episodes_lambda.csv')
+ESL = {'cost_push': 'cost', 'demand_up': 'up', 'demand_down': 'down'}
+for r in el.itertuples():
+    k = f"el.{ESL[r.experiment]}.{int(round(100 * r.rational_share))}"
+    N[k + '.peak'] = f(r.peak, 1)
+    N[k + '.trough'] = f(r.trough, 1)
+    N[k + '.off'] = str(int(r.quarters_off_half_point))
+    if r.lowest_share == r.lowest_share:
+        N[k + '.share'] = f(r.lowest_share)
+rows_el = []
+for lam, g in el.groupby('rational_share'):
+    g = g.set_index('experiment')
+    sh = g.loc['demand_up', 'lowest_share']
+    rows_el.append(f"{lam:.2f} & {g.loc['cost_push', 'peak']:.1f} & {g.loc['demand_up', 'peak']:.1f} & "
+                   f"{f(g.loc['demand_down', 'trough'], 1)} & {('%.2f' % sh) if sh == sh else '--'} \\\\\n")
+(HERE / 'tab_lambda.tex').write_text(''.join(rows_el) + "\\bottomrule\n")
 sm = pd.read_csv(R3 / 'episodes_small.csv').iloc[0]
 N['ep.small.corr'] = f(sm.correlation, 3)
 N['ep.small.sdratio'] = f(sm.sd_ratio)

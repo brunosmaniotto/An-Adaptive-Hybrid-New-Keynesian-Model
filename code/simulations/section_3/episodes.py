@@ -83,11 +83,27 @@ for name, sign in (('demand_up', 1.0), ('demand_down', -1.0)):
     run(name, 'switching', er=er, rho_r=0.9)
     run(name, 'switching and kinked curve', er=er, rho_r=0.9, **KINK)
 
+# the same shocks by share of rational agents (0.35 is the baseline, 1 the textbook model)
+rows_l = []
+for lam in (0.0, 0.2, 0.35, 0.6, 0.8, 1.0):
+    p = dict(BASE); p['lambda_fire'] = lam
+    for name, kw in (('cost_push', dict(eu=imp(0.005), rho_u=0.85)),
+                     ('demand_up', dict(er=imp(0.02), rho_r=0.9)),
+                     ('demand_down', dict(er=imp(-0.02), rho_r=0.9))):
+        r = solve(p, T, theta0=REST, **kw)
+        assert r.converged
+        a = 400 * r.pi
+        rows_l.append(dict(rational_share=lam, experiment=name, peak=round(a.max(), 2), trough=round(a.min(), 2),
+                           quarters_off_half_point=int((abs(a - 2.0) > 0.5).sum()),
+                           lowest_share=round(r.theta.min(), 2) if lam < 1.0 else np.nan))
+
 df = pd.DataFrame(rows)
 out = ROOT / 'output' / 'simulations' / 'section_3'
 out.mkdir(parents=True, exist_ok=True)
 df.to_csv(out / 'episodes.csv', index=False)
 pd.DataFrame([small]).to_csv(out / 'episodes_small.csv', index=False)
+pd.DataFrame(rows_l).to_csv(out / 'episodes_lambda.csv', index=False)
 np.savez(out / 'episodes_paths.npz', **paths)
 print(df.to_string(index=False))
 print(small)
+print(pd.DataFrame(rows_l).to_string(index=False))
