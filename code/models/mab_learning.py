@@ -57,7 +57,7 @@ class MABLearning:
         self,
         k: int = 3,
         eta: float = 0.10,
-        epsilon: float = 1e-4,
+        epsilon: float = 6.25e-6,
         pi_star: float = 0.005,
         gamma: Optional[float] = None
     ):

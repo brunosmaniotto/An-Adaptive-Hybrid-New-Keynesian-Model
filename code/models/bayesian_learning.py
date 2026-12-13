@@ -144,7 +144,7 @@ class BayesianLearner:
 
         # Beta-Bernoulli update with epsilon tie-breaking (matching MAB)
         # When losses are similar, favor CB (entropy/parsimony argument)
-        epsilon = 1e-4
+        epsilon = 6.25e-6  # same simplicity bias as the baseline rule
         if L_CB <= L_BL + epsilon:
             # CB target performed better (or tie)
             self.alpha += 1
@@ -163,6 +163,7 @@ class BayesianToyModel:
     """
 
     def __init__(self, params: dict):
+        self.params = dict(params)
         """
         Initialize model with parameters.
 
@@ -225,96 +226,17 @@ class BayesianToyModel:
 
         return pi_t, y_t
 
-    def simulate(
-        self,
-        T: int,
-        shock_path: np.ndarray,
-        rho_u: float = 0.5,
-        initial_weight: Optional[float] = None
-    ) -> dict:
-        """
-        Simulate the model.
-
-        Parameters
-        ----------
-        T : int
-            Number of periods
-        shock_path : np.ndarray
-            Cost-push shock innovations
-        rho_u : float
-            Shock persistence
-        initial_weight : float, optional
-            If provided, set initial α, β to achieve this weight
-
-        Returns
-        -------
-        result : dict
-            Simulation results with pi, y, i, weight arrays
-        """
-        # Initialize arrays
-        pi = np.zeros(T)
-        y = np.zeros(T)
-        i = np.zeros(T)
-        weight = np.zeros(T)
-        alpha = np.zeros(T)
-        beta = np.zeros(T)
-
-        # Reset learner
-        self.learner.reset()
-
-        # Set initial weight if specified
-        if initial_weight is not None:
-            # Set α, β to achieve desired weight with moderate confidence
-            total = self.learner.alpha + self.learner.beta
-            self.learner.alpha = initial_weight * total
-            self.learner.beta = (1 - initial_weight) * total
-
-        # Build shock path
-        u = np.zeros(T)
-        u[:len(shock_path)] = shock_path[:T]
-        for t in range(1, T):
-            if t >= len(shock_path) or shock_path[t] == 0:
-                u[t] = rho_u * u[t-1]
-
-        # Initial conditions
-        pi[0] = self.pi_star
-        y[0] = 0.0
-        i[0] = self.rn_bar + self.pi_star
-        weight[0] = self.learner.weight
-        alpha[0] = self.learner.alpha
-        beta[0] = self.learner.beta
-
-        # Simulate
-        for t in range(1, T):
-            # Form expectation
-            E_pi = self.learner.form_expectation(pi[t-1])
-            E_y = 0.0
-
-            # Solve for current period
-            pi[t], y[t] = self._solve_period(E_pi, E_y, u[t], self.rn_bar)
-
-            # Interest rate
-            i[t] = (self.rn_bar + self.pi_star
-                    + self.phi_pi * (pi[t] - self.pi_star)
-                    + self.phi_y * y[t])
-
-            # Update beliefs
-            self.learner.update(pi[t], pi[t-1])
-
-            # Store state
-            weight[t] = self.learner.weight
-            alpha[t] = self.learner.alpha
-            beta[t] = self.learner.beta
-
-        return {
-            'pi': pi,
-            'y': y,
-            'i': i,
-            'weight': weight,
-            'alpha': alpha,
-            'beta': beta,
-            'u': u
-        }
+    def simulate(self, T, shock_path=None, rho_u=0.0, initial_weight=None):
+        """Same solver as the baseline model, with the Beta-Bernoulli learner."""
+        from solver import solve, BayesLearner
+        from parameters import get_default_params
+        p = get_default_params()
+        p.update(self.params)
+        p['lambda_fire'] = 0.0
+        lr = BayesLearner(p.get('alpha_0', 5.0), p.get('beta_0', 5.0),
+                          p['epsilon'], p['pi_star'])
+        r = solve(p, T, eu=shock_path, rho_u=rho_u, learner=lr)
+        return {'pi': r.pi, 'y': r.y, 'i': r.i, 'weight': r.theta}
 
 
 def calibrate_initial_prior(

@@ -42,128 +42,20 @@ def simulate_policy_experiment(
     initial_theta: float = 1.0,
     initial_inflation: Optional[float] = None,
     phi_pi_func: Optional[Callable[[int], float]] = None,
-    pi_anchor: Optional[float] = None,
-    pi_policy: Optional[float] = None,
+    **_unused,
 ) -> PolicySimResult:
-    """
-    Simulate with time-varying policy and/or separate anchor/policy targets.
-
-    This is a simplified BR-only simulation (lambda=0) designed for policy
-    experiments where the focus is on credibility dynamics rather than
-    FIRE/BR interaction.
-
-    Parameters
-    ----------
-    params : dict
-        Model parameters
-    T : int
-        Number of periods
-    shock_path : np.ndarray, optional
-        Cost-push shock path
-    rho_u : float
-        Shock persistence
-    initial_theta : float
-        Initial credibility
-    initial_inflation : float, optional
-        Initial inflation level
-    phi_pi_func : callable, optional
-        Function returning phi_pi at time t. If None, uses constant params['phi_pi'].
-    pi_anchor : float, optional
-        Target that agents anchor to. Defaults to params['pi_star'].
-    pi_policy : float, optional
-        Target for Taylor rule. Defaults to params['pi_star'].
-
-    Returns
-    -------
-    PolicySimResult
-        Simulation results with phi_pi_path
-    """
-    # Extract parameters
-    beta = params['beta']
-    kappa = params['kappa']
-    sigma = params['sigma']
-    phi_y = params['phi_y']
-    pi_star = params['pi_star']
-    rn_bar = params['rn_bar']
-    eta = params['eta']
-    k = params['k']
-    epsilon = params['epsilon']
-    gamma = params.get('gamma', 25000.0)
-
-    # Defaults
+    """Announced path for phi_pi, solved with the baseline solver."""
+    from solver import solve
     if phi_pi_func is None:
-        phi_pi_const = params['phi_pi']
-        phi_pi_func = lambda t: phi_pi_const
-    if pi_anchor is None:
-        pi_anchor = pi_star
-    if pi_policy is None:
-        pi_policy = pi_star
-
-    # Build shock path with AR(1) propagation
-    u = np.zeros(T)
-    if shock_path is not None:
-        u[:len(shock_path)] = shock_path[:T]
-        for t in range(1, T):
-            if t >= len(shock_path) or shock_path[t] == 0:
-                u[t] = rho_u * u[t-1]
-
-    # Initialize arrays
-    pi = np.zeros(T)
-    y = np.zeros(T)
-    i = np.zeros(T)
-    theta = np.zeros(T)
-    phi_pi_path = np.zeros(T)
-
-    # Initial conditions
-    pi[0] = initial_inflation if initial_inflation is not None else pi_anchor
-    y[0] = 0.0
-    theta[0] = initial_theta
-    phi_pi_path[0] = phi_pi_func(0)
-    i[0] = rn_bar + pi_policy + phi_pi_path[0] * (pi[0] - pi_policy)
-
-    # MAB learning
-    mab = MABLearning(
-        k=k,
-        eta=eta,
-        epsilon=epsilon,
-        pi_star=pi_anchor,  # Agents anchor to announced target
-        gamma=gamma
-    )
-    mab.add_observation(pi[0])
-
-    for t in range(1, T):
-        # Get current policy aggressiveness
-        phi_pi = phi_pi_func(t)
-        phi_pi_path[t] = phi_pi
-
-        # BR expectations (anchor to ANNOUNCED target)
-        E_pi_br = theta[t-1] * pi_anchor + (1 - theta[t-1]) * pi[t-1]
-
-        # Solve NK system
-        # PC: pi = beta * E_pi + kappa * y + u
-        # IS + TR combined
-        A = beta * E_pi_br + u[t]
-        B = -sigma * (1 - phi_pi) * pi_policy + sigma * E_pi_br
-        C = 1 + sigma * phi_y
-        D = sigma * phi_pi
-
-        pi[t] = (A * C + kappa * B) / (C + kappa * D)
-        y[t] = (B - D * pi[t]) / C
-
-        # Taylor rule
-        i[t] = rn_bar + pi_policy + phi_pi * (pi[t] - pi_policy) + phi_y * y[t]
-
-        # MAB learning
-        mab.add_observation(pi[t])
-        theta[t] = mab.update_theta(theta[t-1])
-
-    return PolicySimResult(
-        pi=pi, y=y, i=i, theta=theta, phi_pi_path=phi_pi_path
-    )
+        c = params['phi_pi']
+        phi_pi_func = lambda t: c
+    phi_path = np.array([phi_pi_func(t) for t in range(T)])
+    r = solve(params, T, eu=shock_path, rho_u=rho_u, theta0=initial_theta,
+              pi0=initial_inflation, phi_pi_path=phi_path)
+    return PolicySimResult(pi=r.pi, y=r.y, i=r.i, theta=r.theta,
+                           phi_pi_path=phi_path)
 
 
-# =============================================================================
-# Policy path factories
 # =============================================================================
 
 def constant_policy(phi_pi: float) -> Callable[[int], float]:
@@ -246,8 +138,8 @@ if __name__ == "__main__":
     params = override_params(get_default_params(), {
         'eta': 0.10,
         'k': 3,
-        'epsilon': 1e-4,
-        'gamma': 25000.0,
+        'epsilon': 6.25e-6,
+        'gamma': None,
     })
 
     # Test 1: Shock therapy vs gradualism

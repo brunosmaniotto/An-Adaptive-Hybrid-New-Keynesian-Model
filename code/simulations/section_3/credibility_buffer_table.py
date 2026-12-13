@@ -28,7 +28,6 @@ def run_scenario(theta_0, phi_pi):
         'phi_pi': phi_pi,
         'eta': 0.10,
         'k': 3,
-        'epsilon': 1e-4,
     })
     model = FullModel(params)
     
@@ -37,7 +36,7 @@ def run_scenario(theta_0, phi_pi):
     rho_u = 0.75
     
     shock_path = np.zeros(T)
-    shock_path[0] = pi_shock
+    shock_path[1] = pi_shock
     
     result = model.simulate(T, shock_path=shock_path, rho_u=rho_u, initial_theta=theta_0)
     

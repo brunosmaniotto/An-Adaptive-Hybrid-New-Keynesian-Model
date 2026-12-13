@@ -83,7 +83,7 @@ if __name__ == '__main__':
     estimates = {}
 
     for name, theta0 in regimes.items():
-        res = model.simulate(T=T, rn_path=rn_shocks.copy(), rho_u=0.0, initial_theta=theta0)
+        res = model.simulate(T=T, rn_path=innovations.copy(), rho_r=0.3, rho_u=0.0, initial_theta=theta0)
 
         kappa_std, se_std, r2_std = estimate_standard_pc(res.pi, res.y)
         gamma_b, kappa_hyb, r2_hyb = estimate_hybrid_pc(res.pi, res.y)

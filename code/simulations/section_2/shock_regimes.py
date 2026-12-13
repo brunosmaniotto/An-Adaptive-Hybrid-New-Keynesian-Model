@@ -66,7 +66,6 @@ if __name__ == "__main__":
     params['lambda_fire'] = 0.35
     params['eta'] = 0.10
     params['kappa'] = 0.024
-    params['epsilon'] = 1e-4
     
     T = 120
     regimes = ['great_moderation', 'high_volatility', 'regime_switch']

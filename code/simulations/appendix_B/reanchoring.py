@@ -40,7 +40,7 @@ if __name__ == "__main__":
     print("Running simulations for Figure B1 (Reanchoring)...")
     results = {
         'epsilon_0': run_simulation(0.0),
-        'epsilon_pos': run_simulation(1e-4),
+        'epsilon_pos': run_simulation(6.25e-6),
     }
     output_dir = PROJECT_ROOT / 'output' / 'simulations' / 'appendix_B'
     output_dir.mkdir(parents=True, exist_ok=True)

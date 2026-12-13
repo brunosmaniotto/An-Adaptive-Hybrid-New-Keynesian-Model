@@ -17,7 +17,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / 'code' / 'models'))
 
-from long_memory_learning import LongMemoryMABLearning
+from solver import DiscountLearner, innovations_for_levels
 from full_model import FullModel
 from parameters import get_default_params, override_params
 
@@ -38,30 +38,28 @@ SHOCK_DURATION = 4
 
 
 def run_history(inflation_history, delta=0.8):
-    """Run a country through its history, return final theta."""
-    mab = LongMemoryMABLearning(
-        delta=delta, eta=0.10, epsilon=1e-4, pi_star=PI_STABLE
-    )
-    theta = 0.9
+    """Run a country through its history; return the learner in its final state."""
+    lr = DiscountLearner(delta=delta, eta=0.10, eps=6.25e-6, pi_star=PI_STABLE,
+                         theta0=0.9)
     for pi in inflation_history:
-        mab.add_observation(pi)
-        theta = mab.update_theta(theta)
-    return theta
+        lr.update(pi)
+    return lr
 
 
-def run_new_shock(theta_initial, params):
-    """Run NK simulation with a new shock from given credibility."""
+def run_new_shock(learner, params):
+    """New shock, with the same discounted-memory learner carried forward."""
     model = FullModel(params)
     shock_path = np.zeros(T_SHOCK)
-    shock_path[:SHOCK_DURATION] = SHOCK_SIZE
-    result = model.simulate(T=T_SHOCK, shock_path=shock_path, rho_u=0.8, initial_theta=theta_initial)
+    shock_path[1:SHOCK_DURATION + 1] = SHOCK_SIZE
+    shock_path = innovations_for_levels(shock_path, 0.8)
+    result = model.simulate(T=T_SHOCK, shock_path=shock_path, rho_u=0.8,
+                            learner=learner)
     return result.pi, result.theta
 
 
 if __name__ == '__main__':
     params = override_params(get_default_params(), {
         'phi_pi': 1.5,
-        'lambda_fire': 0.0,
         'eta': 0.10,
     })
 
@@ -86,8 +84,9 @@ if __name__ == '__main__':
 
     results = {}
     for key, history in scenarios.items():
-        theta_final = run_history(history)
-        pi_path, theta_path = run_new_shock(theta_final, params)
+        learner = run_history(history)
+        theta_final = learner.theta
+        pi_path, theta_path = run_new_shock(learner, params)
         results[key] = {
             'pi_path': pi_path,
             'theta_path': theta_path,

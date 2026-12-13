@@ -6,7 +6,7 @@ Runs 3 scenarios demonstrating symmetric de-anchoring:
 2. Stable (2% inflation at target) - credibility maintained
 3. Mild undershoot (1% inflation) - partial de-anchoring
 
-Uses LongMemoryMABLearning with delta=0.8, eta=0.10, epsilon=1e-4,
+Uses LongMemoryMABLearning with delta=0.8, eta=0.10, epsilon=6.25e-6,
 pi_star=0.005.  All start with theta_0=0.9, run 160 quarters (40 years).
 
 For the Japan scenario, does a 40Q pre-fill, then tracks loss_diff
@@ -29,7 +29,7 @@ from long_memory_learning import LongMemoryMABLearning
 def run_scenario(inflation_rate: float, T: int = 160, theta_0: float = 0.9):
     """Run a single scenario: track theta for T quarters."""
     mab = LongMemoryMABLearning(
-        delta=0.8, eta=0.10, epsilon=1e-4, pi_star=0.005
+        delta=0.8, eta=0.10, epsilon=6.25e-6, pi_star=0.005
     )
     theta = theta_0
     theta_path = []
@@ -54,7 +54,7 @@ def run_japan_with_prefill(T_prefill: int = 40, T_track: int = 120,
     Returns theta_path (160Q total) and loss_diff_path (120Q tracked).
     """
     mab = LongMemoryMABLearning(
-        delta=0.8, eta=0.10, epsilon=1e-4, pi_star=0.005
+        delta=0.8, eta=0.10, epsilon=6.25e-6, pi_star=0.005
     )
 
     # Phase 1: Pre-fill (add observations + update theta)

@@ -65,7 +65,7 @@ class LongMemoryMABLearning:
         self,
         delta: float = 0.8,
         eta: float = 0.10,
-        epsilon: float = 1e-4,
+        epsilon: float = 6.25e-6,
         pi_star: float = 0.005,
         max_memory: int = 200
     ):

@@ -73,7 +73,7 @@ def get_learning_params() -> Dict[str, Any]:
     return {
         'k': 3,             # Memory window (periods for loss evaluation)
         'eta': 0.10,        # Calvo updating probability
-        'epsilon': 1e-4,    # Tie-breaking threshold (favor CB rule when losses similar)
+        'epsilon': 6.25e-6, # Simplicity bias: (0.0025)^2, a 1 pp annualized miss in quarterly decimals
         'gamma': None,      # Softmax inverse temperature (None = hard indicator)
     }
 

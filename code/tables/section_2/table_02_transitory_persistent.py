@@ -19,6 +19,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / 'code' / 'models'))
 
+from full_model import FullModel
 from toy_model import ToyModel, FIREBenchmark
 from parameters import get_default_params, override_params
 
@@ -51,10 +52,8 @@ def generate_table():
         params = get_default_params()
         params['eta'] = eta
         params['phi_pi'] = phi_pi
-        params['k'] = 3
-        params['epsilon'] = 1e-4
         
-        model = ToyModel(params)
+        model = FullModel(params)  # baseline: lambda_fire = 0.35
         res_ad = model.simulate(T=T, shock_path=shock, rho_u=rho, initial_theta=1.0)
         peak_ad = np.max(res_ad.pi)
         min_theta = np.min(res_ad.theta)

@@ -15,6 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(PROJECT_ROOT / 'code' / 'models'))
 
 from full_model import FullModel
+from solver import innovations_for_levels
 from parameters import get_default_params, override_params
 
 def compute_loss(result, pi_star=0.005, end=16):
@@ -31,12 +32,13 @@ if __name__ == "__main__":
     phi_levels = np.linspace(0.5, 5.0, 46)
     
     params = get_default_params()
-    params['gamma'] = 25000.0
+    params['gamma'] = 25000.0 * 16  # same sharpness relative to epsilon as before the unit fix
     T = 16
     
     shock_path = np.zeros(T)
-    shock_path[0:4] = 0.004
     rho_u = 0.8
+    shock_path[1:5] = 0.004
+    shock_path = innovations_for_levels(shock_path, rho_u)
     
     loss_matrix = np.zeros((len(theta_levels_plot), len(phi_levels)))
     optimal_phis_full = []

@@ -30,8 +30,8 @@ def get_hyperinflation_params(phi_pi: float) -> dict:
     """Return parameters for a hyperinflation experiment at given phi_pi."""
     params = get_default_params()
     params['phi_pi'] = phi_pi
-    params['epsilon_bl'] = 1e-4   # Baseline complexity cost
-    params['epsilon_tf'] = 2e-4   # Higher cost for trend-following
+    params['epsilon_bl'] = 6.25e-6   # Baseline complexity cost
+    params['epsilon_tf'] = 1.25e-5   # Higher cost for trend-following
     return params
 
 

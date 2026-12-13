@@ -46,7 +46,7 @@ warnings.filterwarnings('ignore', message='.*invalid value.*')
 # =============================================================================
 
 ROLLING_WINDOW = 40  # quarters (10 years)
-START_DATE = '1960-01-01'
+START_DATE = '1964-04-01'  # first quarter in data/raw/cpi_quarterly.csv
 END_DATE = '2024-12-31'
 
 # Candidate break dates based on monetary history

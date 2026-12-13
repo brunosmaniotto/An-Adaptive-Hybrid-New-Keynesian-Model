@@ -38,8 +38,8 @@ CONFIG = {
     'ramp_duration': 20,
     'eta': 0.10,
     'k': 3,
-    'epsilon': 1e-4,
-    'gamma': 25000.0,
+    'epsilon': 6.25e-6,
+    'gamma': None,   # hard switching, as in the baseline
     'lambda_y': 0.25,
 }
 
@@ -53,7 +53,9 @@ def run_experiment(config: dict) -> dict:
 
     T = config['T']
     shock_path = np.zeros(T)
-    shock_path[0:4] = config['shock_size']
+    shock_path[1:5] = config['shock_size']
+    from solver import innovations_for_levels
+    shock_path = innovations_for_levels(shock_path, config['rho_shock'])
 
     strategies = {
         'Shock therapy': constant_policy(config['phi_pi_aggressive']),
