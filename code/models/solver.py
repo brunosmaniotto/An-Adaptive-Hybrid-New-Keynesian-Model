@@ -42,6 +42,12 @@ coefficient path replaces the guess. Iterate to a fixed point.
 
 When no innovation arrives at t+1 the path computed at t is still the
 solution, so it is reused.
+
+Two optional piecewise-linear features are solved by iterating on regimes
+along the path, in the same loop: a zero lower bound on the nominal rate
+(params['zlb'] = True; the exit date is endogenous), and a Phillips curve whose
+slope is params['kappa_tight'] when the output gap exceeds params['y_kink']
+(the kinked curve of Benigno and Eggertsson, 2023, in reduced form).
 """
 
 from dataclasses import dataclass, field
@@ -308,11 +314,14 @@ def _ar1(innov, rho, T):
 
 
 def _path_solve(coef, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
-                phi_pi, phi_y, P):
+                phi_pi, phi_y, P, zlb=None, tight=None):
     """Exact solution of the linear system for a given BR-coefficient path.
 
     coef: list of (a, b, c) for s = 0..H-1 (relative to the current date)
     phi_pi, phi_y: lists of length H
+    zlb: optional list of bools; where True the nominal rate is zero
+    tight: optional list of bools; where True the Phillips curve has slope
+        kappa_tight above the kink y_kink
     Returns lists pi[0..H-1], y[0..H-1].
     """
     beta, kappa, sigma, lam = P['beta'], P['kappa'], P['sigma'], P['lam']
@@ -328,20 +337,29 @@ def _path_solve(coef, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
     for s in range(H - 1, -1, -1):
         a, b, c = coef[s]
         fp, fy = phi_pi[s], phi_y[s]
+        # i_s - rn_s = gap_const + fp pi_s + fy y_s
+        gap_const = ps * (1 - fp) + vs[s] - rs[s]
+        if zlb is not None and zlb[s]:
+            fp, fy = 0.0, 0.0
+            gap_const = -rnb - rs[s]            # i_s = 0
+        kap, pc_const = kappa, 0.0
+        if tight is not None and tight[s]:
+            kap = P['kappa_tight']
+            pc_const = -(kap - kappa) * P['y_kink']
         e1 = lam * P1
         e2 = lam * P2 + (1 - lam) * b
         e3 = (1 - lam) * c
         e0 = lam * P0 + (1 - lam) * a
         m11 = 1.0 - beta * e1
-        m12 = -kappa
+        m12 = -kap
         m21 = sigma * fp - Y1 - sigma * e1
         m22 = 1.0 + sigma * fy
         det = m11 * m22 - m12 * m21
         r11, r12 = beta * e2, beta * e3
-        r10 = (1 - beta) * ps + beta * e0 + us[s]
+        r10 = (1 - beta) * ps + beta * e0 + us[s] + pc_const
         r21, r22 = Y2 + sigma * e2, sigma * e3
         # natural rate rn_s = rn_bar + rs[s]
-        r20 = Y0 + sigma * e0 - sigma * (ps * (1 - fp) + vs[s] - rs[s])
+        r20 = Y0 + sigma * e0 - sigma * gap_const
         nP1 = (m22 * r11 - m12 * r21) / det
         nP2 = (m22 * r12 - m12 * r22) / det
         nP0 = (m22 * r10 - m12 * r20) / det
@@ -360,29 +378,51 @@ def _path_solve(coef, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
     return pi, y
 
 
+def _regimes(pi, y, v0, rho_v, phi_pi, phi_y, P):
+    """Regimes implied by a path: zero lower bound binding, labour market tight."""
+    H = len(pi)
+    zlb = tight = None
+    if P.get('zlb'):
+        ps, rnb = P['pi_star'], P['rn_bar']
+        zlb = [rnb + ps + phi_pi[s] * (pi[s] - ps) + phi_y[s] * y[s]
+               + v0 * rho_v ** s < 0.0 for s in range(H)]
+    if P.get('kappa_tight') is not None:
+        tight = [y[s] > P['y_kink'] for s in range(H)]
+    return zlb, tight
+
+
 def _extended_path(learner, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
                    phi_pi, phi_y, P, tol=1e-11, max_iter=400):
+    """Fixed point on the path of BR coefficients and, if the model has a zero
+    lower bound or a kinked Phillips curve, on the path of regimes."""
     H = len(phi_pi)
-    if P['lam'] >= 1.0:
-        coef = [(P['pi_star'], 0.0, 0.0)] * H
-        pi, y = _path_solve(coef, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
-                            phi_pi, phi_y, P)
-        return pi, y, True, 0.0, 1
-    c0 = learner.coeffs()
+    piecewise = bool(P.get('zlb')) or P.get('kappa_tight') is not None
+    rational = P['lam'] >= 1.0
+    c0 = (P['pi_star'], 0.0, 0.0) if rational else learner.coeffs()
     coef = [c0] * H
+    zlb = [False] * H if P.get('zlb') else None
+    tight = [False] * H if P.get('kappa_tight') is not None else None
     resid = 0.0
     for it in range(1, max_iter + 1):
         pi, y = _path_solve(coef, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
-                            phi_pi, phi_y, P)
-        L = learner.copy()
-        new = [c0] * H
-        for s in range(H - 1):
-            L.update(pi[s])
-            new[s + 1] = L.coeffs()
-        resid = max(max(abs(n[0] - o[0]) / max(P['pi_star'], 1e-12),
-                        abs(n[1] - o[1]), abs(n[2] - o[2]))
-                    for n, o in zip(new, coef))
-        if resid < tol:
+                            phi_pi, phi_y, P, zlb, tight)
+        if rational:
+            new, resid = coef, 0.0
+        else:
+            L = learner.copy()
+            new = [c0] * H
+            for s in range(H - 1):
+                L.update(pi[s])
+                new[s + 1] = L.coeffs()
+            resid = max(max(abs(n[0] - o[0]) / max(P['pi_star'], 1e-12),
+                            abs(n[1] - o[1]), abs(n[2] - o[2]))
+                        for n, o in zip(new, coef))
+        same = True
+        if piecewise:
+            nz, nt = _regimes(pi, y, v0, rho_v, phi_pi, phi_y, P)
+            same = (nz == zlb) and (nt == tight)
+            zlb, tight = nz, nt
+        if resid < tol and same:
             return pi, y, True, resid, it
         if it > 60:   # switching sequences can cycle: damp the update
             w = 0.5 if it <= 200 else 0.2
@@ -390,12 +430,12 @@ def _extended_path(learner, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
                     for n, o in zip(new, coef)]
         else:
             coef = new
-    return pi, y, False, resid, max_iter
+    return pi, y, False, max(resid, 0.0 if same else 1.0), max_iter
 
 
 def solve(params, T, eu=None, er=None, ev=None, rho_u=None, rho_r=None,
           rho_v=None, learner=None, theta0=1.0, pi0=None, phi_pi_path=None,
-          phi_y_path=None, horizon=160, always_resolve=False):
+          phi_y_path=None, horizon=160, always_resolve=False, seed=True):
     """Simulate T quarters. Index 0 is the initial condition.
 
     eu, er, ev : innovations to the cost-push, natural-rate and policy shocks.
@@ -405,10 +445,14 @@ def solve(params, T, eu=None, er=None, ev=None, rho_u=None, rho_r=None,
     pi0 : initial inflation (default: target).
     phi_pi_path, phi_y_path : announced policy paths (length T; last value is
         held beyond T). phi = 0 in both gives an interest-rate peg at neutral.
+    seed : set False when the learner already carries an inflation history
+        (for example after `learner.update` was fed a past episode).
     """
     P = dict(beta=params['beta'], kappa=params['kappa'], sigma=params['sigma'],
              lam=params.get('lambda_fire', 0.35), pi_star=params['pi_star'],
-             rn_bar=params['rn_bar'])
+             rn_bar=params['rn_bar'], zlb=bool(params.get('zlb', False)),
+             kappa_tight=params.get('kappa_tight'),
+             y_kink=params.get('y_kink', 0.0))
     ps = P['pi_star']
     rho_u = params.get('rho_u', 0.5) if rho_u is None else rho_u
     rho_r = params.get('rho_r', 0.9) if rho_r is None else rho_r
@@ -417,7 +461,8 @@ def solve(params, T, eu=None, er=None, ev=None, rho_u=None, rho_r=None,
         learner = WindowLearner(params['k'], params['eta'], params['epsilon'],
                                 ps, params.get('gamma'), theta0)
     pi0 = ps if pi0 is None else pi0
-    learner.seed(pi0)
+    if seed:
+        learner.seed(pi0)
 
     def _pad(path, default):
         if path is None:
@@ -461,6 +506,8 @@ def solve(params, T, eu=None, er=None, ev=None, rho_u=None, rho_r=None,
         j = t - plan_t0
         pi[t], y[t] = plan_pi[j], plan_y[j]
         i[t] = P['rn_bar'] + ps + fpi[t] * (pi[t] - ps) + fy[t] * y[t] + v[t]
+        if P['zlb']:
+            i[t] = max(0.0, i[t])
         learner.update(pi[t])
         shares[t] = learner.shares()
     return SolveResult(pi=pi, y=y, i=i, theta=shares[:, 0].copy(), shares=shares,
