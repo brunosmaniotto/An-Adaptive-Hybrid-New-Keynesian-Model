@@ -434,16 +434,83 @@ Up to \N{po.base.maxok} points, more tightening means an earlier return and more
 
 From \N{po.base.minbad} points the table turns. Inflation gets near the target sooner still, in \N{po.base.5.first} quarters, but it goes through the band to \N{po.base.5.low} percent, and the target rule is then failing again, from the other side. Agents who had begun to return leave, and inflation is back for good only after \N{po.base.5.back} quarters. With 8 points inflation falls to \N{po.base.8.low} percent and takes \N{po.base.8.back} quarters to return, longer than with no extra tightening at all, and after five years the share on the target is \N{po.base.8.share}. The central bank has exchanged inflation that is too high for inflation that is too low, the second half of Section \ref{sec:episodes}. The loss with a weight of 0.25 on output is flat between 4 and 5 points and rises after; with a weight of 4 it rises with every point, as in Table \ref{tab:disinflation}.
 
-The reason is that the anchor is the target, and the test that agents apply to it is symmetric: a miss below counts as much as a miss above. Overshooting could pay in a model in which the anchor is an average of the inflation people have lived through, since a spell below the target would pull that average down sooner. Adding such a rule to the menu, one of the variants taken up below, does not change the answer here. With it the disinflation is slower to begin with, \N{po.exp.0.back} quarters, and 4 extra points cut that to \N{po.exp.4.back} with inflation never below \N{po.exp.4.low} percent; 6 points take inflation to \N{po.exp.6.low} percent and the return to \N{po.exp.6.back} quarters, and 8 points to \N{po.exp.8.low} percent and \N{po.exp.8.back} quarters. With a long memory of past forecast errors there is less room, not more: 2 points help (\N{po.mem.2.back} quarters instead of \N{po.mem.0.back}), but 4 already take inflation to \N{po.mem.4.low} percent and the return to \N{po.mem.4.back} quarters, because credibility does not come back in time to stop the fall. The prescription that comes out of the model is to return to the target as fast as the weight on output allows and not to go through it. The useful margin below the target is the width of the band.
+The reason is that the anchor is the target, and the test that agents apply to it is symmetric: a miss below counts as much as a miss above. Overshooting could pay in a model in which the anchor is an average of the inflation people have lived through, since a spell below the target would pull that average down sooner. Adding such a rule to the menu, one of the variants of Section \ref{sec:gears}, does not change the answer here. With it the disinflation is slower to begin with, \N{po.exp.0.back} quarters, and 4 extra points cut that to \N{po.exp.4.back} with inflation never below \N{po.exp.4.low} percent; 6 points take inflation to \N{po.exp.6.low} percent and the return to \N{po.exp.6.back} quarters, and 8 points to \N{po.exp.8.low} percent and \N{po.exp.8.back} quarters. With a long memory of past forecast errors there is less room, not more: 2 points help (\N{po.mem.2.back} quarters instead of \N{po.mem.0.back}), but 4 already take inflation to \N{po.mem.4.low} percent and the return to \N{po.mem.4.back} quarters, because credibility does not come back in time to stop the fall. The prescription that comes out of the model is to return to the target as fast as the weight on output allows and not to go through it. The useful margin below the target is the width of the band.
 
 \subsection{What the model leaves out}
 
 Announcements play no role for the boundedly rational agents. They respond to what inflation has done and not to what the central bank says it will do, which is why credibility cannot be regained by declaration. Rational agents do take announced paths into account. We compare a few rules and do not derive an optimal policy, and a central bank in the model knows the share on the target, which a real one has to infer.
 
+\section{Other gears}
+\label{sec:gears}
+
+The baseline gives agents two rules and a short memory. The menu is the natural place to vary the model, and this section changes one element at a time: a third rule that extrapolates, a longer memory, and a rule built from experience. Each variation is an illustration of what the mechanism can produce. None is calibrated, and the rest of the paper does not depend on them.
+
+\subsection{A rule that follows the trend}
+
+When inflation rises quarter after quarter, expecting last quarter's rate is wrong by the size of the step every time. Add a third rule that extrapolates the last change, $\pit_{t-1}+(\pit_{t-1}-\pit_{t-2})$, with twice the attention cost of the last-inflation rule. Table \ref{tab:rising} takes as given a history in which inflation rose by one point per quarter for $T$ quarters and asks what the central bank then needs.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{After inflation has risen one point per quarter for $T$ quarters}
+\label{tab:rising}
+\begin{tabular}{ccccc}
+\toprule
+ & Inflation & \multicolumn{2}{c}{Share on} & Response \\
+\cmidrule(lr){3-4}
+$T$ & reached & target & trend & needed \\
+\midrule
+\input{tab_rising}
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Response needed: the smallest coefficient on inflation, on a grid from \N{ri.lowestgrid} to 5, with which the model returns to the target. The remaining agents use the last-inflation rule.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+For up to \N{ri.lastfree} quarters the smallest coefficient on the grid is enough. From \N{ri.firstbound} quarters on, the baseline coefficient of 1.5 no longer brings inflation back, and the response needed is between 2 and \N{ri.needmax}. The table should be read for where the column leaves \N{ri.lowestgrid} and not for the paths behind the later rows, which pass through deep deflation. The cliff has the same source as Proposition \ref{prop:taylor}. With shares fixed and everybody else on the trend rule, the smallest coefficient that gives a unique bounded solution is zero when a quarter of the boundedly rational agents are on the target, \N{sm.trend.15} when the share is 0.15 and above 3 when it is 0.10 or less; with the last-inflation rule in place of the trend rule the corresponding numbers are zero, \N{sm.last.15} and at most \N{sm.last.0}. A trend rule puts a weight of two on last quarter's inflation, and rational agents, who know it, raise prices ahead of the others.
+
+This is inflation that has become inertial in the sense of the Latin American literature \citep{bresserpereira2023inertial}: it continues because it is expected to, and the ordinary instrument has lost its grip. Take a starting state with inflation of 10 percent per quarter and four fifths of the boundedly rational agents on the trend rule, and let a cost-push shock of 2 percent per quarter hit for a year. Coefficients up to \N{st.orth.fail} do not stabilize the model, and a coefficient of \N{st.orth.min} does so with a fall in output of \N{st.orth.trough} percent, a number that mainly says that a linear model should not be used there. Some stabilizations that worked changed the unit in which prices were quoted, as Brazil's did in 1994 with the unit of real value. If agents rank their rules for \N{st.reset.minq} quarters or more on inflation measured in a unit that is stable, the baseline coefficient is enough afterwards, and a large cost-push shock that follows the reform is absorbed with an output trough of about \N{st.reset.trough} percent. The stable unit is assumed here, not derived. What the model contributes is the reason it helps: it gives the target rule a record.
+
+\subsection{A longer memory}
+
+In the baseline agents judge the rules on the last $k=3$ quarters, so an episode is forgotten $k$ quarters after it ends, whatever its size. Let them instead keep a discounted sum of all past squared errors, with factor $\delta$ per quarter. Suppose an episode ends with inflation back at the target, and let $S_T$ and $S_L$ be the discounted sums of the target rule and of the last-inflation rule at that point. From then on neither rule makes errors and both sums shrink at rate $\delta$, so the target rule regains the lead after
+\begin{equation}
+n^*=\frac{\ln\left[(S_T-S_L)/\varepsilon\right]}{\ln(1/\delta)}
+\label{eq:scar}
+\end{equation}
+quarters. Only then does credibility start to recover, at the rate $\eta$. Table \ref{tab:scar} evaluates $n^*$ for episodes of five years.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Quarters before credibility starts to recover, by memory and size of the episode}
+\label{tab:scar}
+\begin{tabular}{ccccc}
+\toprule
+ & \multicolumn{4}{c}{Inflation during the episode, percent per year} \\
+\cmidrule(lr){2-5}
+$\delta$ & 4 & 12 & 50 & 400 \\
+\midrule
+\input{tab_scar}
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Inflation at the stated rate for five years, then at the target of 2 percent. Entries are counted from the learner's updating rule and agree with \eqref{eq:scar} to within \N{sc.maxgap} quarter.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The scar grows with the logarithm of the size of the episode and roughly in proportion to the length of memory, $1/\ln(1/\delta)$. With $\delta=0.9$, five years at 4 percent keep agents away from the target rule for \N{sc.90.4.years} years after inflation has returned, and five years at 400 percent for \N{sc.90.400.years}, about \N{sc.90.ratio} times as long for an inflation a hundred times as high. In this version a history of inflation is paid for long after it ends, and a moderate inflation that lasted is not much cheaper in this respect than a very high one. For policy, a long memory removes most of the reward that Section \ref{sec:policy} found for a fast disinflation, since credibility does not return when inflation does, and it leaves less room for error on the way down (Section \ref{sec:overshoot}).
+
+\subsection{A rule from experience}
+
+The third variation gives agents an anchor of their own making. Besides the target and last quarter's inflation they can forecast with a slowly moving average of the inflation they have lived through, updated with a gain of 0.03 per quarter in the spirit of learning from experience \citep{malmendier2016learning}, at the attention cost of the last-inflation rule. Near the target the average and the target coincide and the rule changes nothing. After a long stay elsewhere it is an anchor in the wrong place.
+
+Repeat the experiment of Table \ref{tab:away}. After ten years at zero inflation the baseline takes \N{backlo40} quarters to bring inflation within half a point of the target, and after twenty years \N{backlo80}: once nobody uses the target there is nothing more to lose. With the experience rule the numbers are \N{ex.lo.40.back} and \N{ex.lo.80.back} quarters, and they grow with the length of the stay, because the average keeps moving toward zero. On the high side the return from ten years at 10 percent takes \N{ex.hi.40.back} quarters instead of \N{backhi40} and costs \N{ex.hi.40.out} percent of output instead of \N{cost40}. This is the version of the model that speaks to economies in which inflation stayed below the target for many years after policy had turned expansionary, Japan being the usual example. As in Section \ref{sec:state}, no lower bound on the interest rate is involved.
+
 \section*{Sections still to be written}
 
 \begin{enumerate}
-\item[6.] \textbf{Other gears.} A third rule that extrapolates the trend: inertial inflation, the point after which a coefficient of 1.5 no longer works, and stabilization by a change of unit of account. Longer memory: the length of a scar in closed form. A rule based on own experience: inflation below target after a long stay near zero.
 \item[7.] \textbf{Evidence.} Persistence of U.S. inflation by regime; household expectations out of sample; what the model does not fit (professional forecasts, the distribution of household answers).
 \item[8.] \textbf{Conclusion.}
 \end{enumerate}
