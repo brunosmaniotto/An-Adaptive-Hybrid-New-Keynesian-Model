@@ -14,6 +14,10 @@ A. Surveys. The boundedly rational forecast of the model is
    A robustness count repeats the comparison over 54 settings of the window,
    the speed of switching, the target and the lag.
 
+C. Timing. Pass-through of the last four quarters' excess inflation into the
+   household median by the state of the rule, and the quarters 2021-23 forecast
+   with everything fixed before 2020.
+
 B. Persistence. AR(1) coefficient of quarterly CPI inflation in quarters in
    which the learner puts more, or less, than half of the agents on the target.
 
@@ -123,10 +127,75 @@ for label, start in (('1965 on', '1965Q1'), ('1984 on', '1984Q1')):
                      interaction_t=round(m.tvalues['inter'], 1)))
 B = pd.DataFrame(rows)
 
+# ---------------------------------------------------------------- C
+# Sharper checks of the timing. (i) Pass-through of the last four quarters'
+# excess inflation into the household median, by the state of the rule.
+# (ii) 2021-23 with everything fixed before 2020.
+d = panel.copy()
+d['th'] = theta_path()
+BINS = (('high', lambda x: x.th >= 0.75), ('middle', lambda x: (x.th >= 0.5) & (x.th < 0.75)),
+        ('low', lambda x: x.th < 0.5))
+rows = []
+for label, (s0, s1) in (('all', ('1978Q1', '2026Q4')), ('post', ('1992Q1', '2026Q4'))):
+    x = d.loc[s0:s1].dropna(subset=['mich_med', 'pi_lag4', 'th'])
+    for state, sel in BINS:
+        z = x[sel(x)]
+        m = sm.OLS(z.mich_med, sm.add_constant((z.pi_lag4 - 2.0).rename('gap'))).fit(
+            cov_type='HAC', cov_kwds={'maxlags': 4})
+        rows.append(dict(sample=label, state=state, quarters=len(z), slope=round(m.params['gap'], 2),
+                         t=round(m.tvalues['gap'], 1), before_1986=int((z.index < pd.Period('1986Q1', 'Q')).sum())))
+PT = pd.DataFrame(rows)
+
+E = {}
+x = d.loc['1992Q1':'2026Q4']
+for who, col in SURVEYS.items():                    # interaction with the quarterly lag, both surveys
+    X = pd.DataFrame({'gap': x.pi_lag - 2.0, 'inter': (1 - x.th) * (x.pi_lag - 2.0)})
+    D = pd.concat([x[col].rename('y'), X], axis=1).dropna()
+    m = sm.OLS(D.y, sm.add_constant(D[['gap', 'inter']])).fit(cov_type='HAC', cov_kwds={'maxlags': 4})
+    E[f'inter_{who}'] = m.params['inter']; E[f'inter_t_{who}'] = m.tvalues['inter']
+
+TRAIN, EPI = ('1992Q1', '2019Q4'), ('2021Q1', '2023Q4')
+rmse = lambda e: float(np.sqrt((e ** 2).mean()))     # noqa: E731
+base = d.loc['2015Q1':'2019Q4', 'mich_med'].mean()
+E['base'] = base
+for tag, q in (('early', '2021Q3'), ('late', '2023Q1')):
+    E[f'share_{tag}'] = d.th[q]
+    E[f'excess_{tag}'] = d.mich_med[q] - base
+    E[f'ratio_{tag}'] = (d.mich_med[q] - base) / (d.pi_lag4[q] - 2.0)
+    E[f'weight_{tag}'] = 1 - d.th[q]
+ep = d.loc[EPI[0]:EPI[1]]
+E['peak_survey'] = ep.mich_med.max()
+E['rmse_flat'] = rmse(ep.mich_med - d.loc[TRAIN[0]:TRAIN[1], 'mich_med'].mean())
+E['rmse_last'] = rmse((d.mich_med - d.mich_med.shift(1)).loc[EPI[0]:EPI[1]])
+E['rmse_last_professionals'] = rmse((d.spf_med - d.spf_med.shift(1)).loc[EPI[0]:EPI[1]])
+
+
+def fitted(col, xfull):
+    D = pd.concat([d[col].rename('y'), xfull.rename('x')], axis=1).dropna()
+    a, b_ = D.loc[TRAIN[0]:TRAIN[1]], D.loc[EPI[0]:EPI[1]]
+    m = sm.OLS(a.y, sm.add_constant(a[['x']])).fit()
+    return rmse(b_.y - m.params['const'] - m.params['x'] * b_.x)
+
+
+gap = d.pi_lag - 2.0
+E['rmse_fixed'] = fitted('mich_med', gap)
+E['rmse_switch'] = fitted('mich_med', (1 - d.th) * gap)
+E['rmse_switch_professionals'] = fitted('spf_med', (1 - d.th) * gap)
+for tag, eta in (('stated', 0.10), ('fast', 0.20)):   # the model's forecast plus the survey's level before 2020
+    th = theta_path(eta=eta)
+    lit = th * 2.0 + (1 - th) * d.pi_lag
+    lit = lit + (d.mich_med - lit).loc[TRAIN[0]:TRAIN[1]].mean()
+    E[f'rmse_{tag}'] = rmse((d.mich_med - lit).loc[EPI[0]:EPI[1]])
+    E[f'peak_{tag}'] = lit.loc[EPI[0]:EPI[1]].max()
+EP = pd.DataFrame([dict(key=k, value=round(float(v), 3)) for k, v in E.items()])
+
 out = ROOT / 'output' / 'empirical' / 'survey_test'
 out.mkdir(parents=True, exist_ok=True)
+PT.to_csv(out / 'evidence_passthrough.csv', index=False)
+EP.to_csv(out / 'evidence_episode.csv', index=False)
 A.to_csv(out / 'evidence_surveys.csv', index=False)
 R.to_csv(out / 'evidence_surveys_robustness.csv', index=False)
 B.to_csv(out / 'evidence_persistence.csv', index=False)
 pd.set_option('display.width', 250)
 print(A.to_string(index=False)); print(); print(R.to_string(index=False)); print(); print(B.to_string(index=False))
+print(); print(PT.to_string(index=False)); print(); print(EP.to_string(index=False))

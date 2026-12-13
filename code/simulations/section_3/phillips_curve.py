@@ -100,7 +100,31 @@ if __name__ == '__main__':
         }
         print(f"  {name:6s}: kappa_std={kappa_std:+.4f}, rho_AR1={rho_ar1:.3f}, gamma_b={gamma_b:.3f}")
 
-    data = {'estimates': estimates, 'true_kappa': true_kappa}
+    # Monte Carlo over the shock sequence: the numbers above are one draw (seed 42).
+    DRAWS = 200
+    mc_raw = {name: {'kappa_standard': [], 'gamma_b': [], 'rho_ar1': []} for name in regimes}
+    for draw in range(DRAWS):
+        rng = np.random.default_rng(1000 + draw)
+        inn = rng.normal(0, shock_std * 5, T)
+        for name, theta0 in regimes.items():
+            res = model.simulate(T=T, rn_path=inn.copy(), rho_r=0.3, rho_u=0.0, initial_theta=theta0)
+            mc_raw[name]['kappa_standard'].append(estimate_standard_pc(res.pi, res.y)[0])
+            mc_raw[name]['gamma_b'].append(estimate_hybrid_pc(res.pi, res.y)[0])
+            mc_raw[name]['rho_ar1'].append(estimate_inflation_persistence(res.pi))
+    mc = {name: {k: {'median': float(np.median(v)), 'p5': float(np.percentile(v, 5)),
+                     'p95': float(np.percentile(v, 95))} for k, v in d.items()}
+          for name, d in mc_raw.items()}
+    # share of draws in which the estimates are ordered low > medium > high credibility
+    ordered = {k: float(np.mean((np.array(mc_raw['low'][k]) > np.array(mc_raw['medium'][k]))
+                                & (np.array(mc_raw['medium'][k]) > np.array(mc_raw['high'][k]))))
+               for k in ('kappa_standard', 'gamma_b', 'rho_ar1')}
+    for name in regimes:
+        print(f"  MC {name:6s}: " + ', '.join(f"{k} {v['median']:.3f} [{v['p5']:.3f}, {v['p95']:.3f}]"
+                                              for k, v in mc[name].items()))
+    print('  ordered in share of draws:', ordered)
+
+    data = {'estimates': estimates, 'true_kappa': true_kappa, 'mc': mc, 'mc_draws': DRAWS,
+            'mc_ordered': ordered, 'T': T}
     out = PROJECT_ROOT / 'output' / 'simulations' / 'section_3' / 'phillips_curve.pkl'
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, 'wb') as f:

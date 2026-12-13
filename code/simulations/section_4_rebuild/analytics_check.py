@@ -130,6 +130,35 @@ smooth.to_csv(out / 'band_smooth.csv', index=False)
 print("6. share on the target at a steady distance from it (smooth choice):")
 print(smooth.to_string(index=False))
 
+# 7. the share responds to inflation only at second order around the steady
+#    state, because rules are compared on squared errors. Halving a small shock
+#    should divide the largest movement of the share by four and the gap
+#    between the full model and the model with the share fixed at rest by eight.
+rows = []
+for phi in (0.0, 0.5, 1.5):
+    for kind in ('cost-push', 'demand'):
+        prev = None
+        for pts in (0.4, 0.2, 0.1, 0.05, 0.025, 0.0125):
+            p7 = dict(P); p7['phi_pi'] = phi
+            e7 = np.zeros(120); e7[4] = pts / 400.0
+            kw = dict(eu=e7, rho_u=0.85) if kind == 'cost-push' else dict(er=e7, rho_r=0.9)
+            full = solve(p7, 120, theta0=th0, **kw)
+            fixed = solve(dict(p7), 120, learner=WindowLearner(P['k'], 0.0, EPS, P['pi_star'], P['gamma'], th0), **kw)
+            cur = dict(dpi=400 * float(np.abs(full.pi - P['pi_star']).max()),
+                       dshare=float(np.abs(full.theta - th0).max()),
+                       gap=400 * float(np.abs(full.pi - fixed.pi).max()))
+            rows.append(dict(phi_pi=phi, shock=kind, size_points=pts, converged=bool(full.converged and fixed.converged), **cur,
+                             share_ratio=prev['dshare'] / cur['dshare'] if prev else np.nan,
+                             gap_ratio=prev['gap'] / cur['gap'] if prev else np.nan))
+            prev = cur
+local = pd.DataFrame(rows)
+local.to_csv(out / 'local_order.csv', index=False)
+small = local[local.size_points <= 0.0125]
+print("7. order of the share's response near the steady state (shock halved from 0.025 to 0.0125 points):")
+print(f"   halving the shock divides the movement of the share by {small.share_ratio.min():.2f} to {small.share_ratio.max():.2f}"
+      f" and the gap to the fixed-share model by {small.gap_ratio.min():.2f} to {small.gap_ratio.max():.2f}; all converged: {bool(local.converged.all())}")
+assert local.converged.all() and abs(small.share_ratio - 4).max() < 0.05 and abs(small.gap_ratio - 8).max() < 0.1
+
 pd.DataFrame([dict(draws=n_draws, checked=n_checked, disagreements=n_wrong,
                    grid_cells=len(df), grid_largest_gap=round(worst, 4),
                    band_points=round(400 * band, 2),
