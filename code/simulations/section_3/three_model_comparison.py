@@ -14,6 +14,7 @@ down.
 Run from the project root: python code/simulations/section_3/three_model_comparison.py
 """
 import sys
+import math
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -22,6 +23,9 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'code' / 'models'))
 from parameters import get_default_params   # noqa: E402
 from solver import solve                    # noqa: E402
+
+_P0 = get_default_params()
+REST = 1.0 / (1.0 + math.exp(-_P0['gamma'] * _P0['epsilon']))   # share on the target at rest
 
 T = 60
 KINK = dict(kappa_tight=0.24, y_kink=0.01)   # slope ten times steeper above a 1 percent gap
@@ -47,7 +51,7 @@ for case, dem, sup, phi in CASES:
     er, eu = shocks(dem, sup)
     for name, kw in MODELS:
         p = get_default_params(); p.update(kw); p['phi_pi'] = phi
-        r = solve(p, T, er=er, eu=eu, rho_r=0.8, rho_u=0.84, theta0=0.92)
+        r = solve(p, T, er=er, eu=eu, rho_r=0.8, rho_u=0.84, theta0=REST)
         a = 400 * r.pi
         pk = int(a.argmax())
         down = lambda lvl: next((t - pk for t in range(pk, T) if np.all(a[t:] < lvl)), None)

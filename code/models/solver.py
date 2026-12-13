@@ -68,15 +68,19 @@ class WindowLearner:
     """
 
     def __init__(self, k=3, eta=0.10, eps=6.25e-6, pi_star=0.005, gamma=None,
-                 theta0=1.0):
+                 theta0=1.0, score_lag=1):
         self.k, self.eta, self.eps = int(k), eta, eps
         self.pi_star, self.gamma = pi_star, gamma
         self.theta = float(theta0)
+        # score_lag = 1 scores the last-inflation rule on (pi_s - pi_{s-1})^2, as
+        # in the paper; score_lag = 2 scores it on (pi_s - pi_{s-2})^2, the error
+        # of the two-quarter-ahead forecast that the rule is used for.
+        self.score_lag = int(score_lag)
         self.hist: List[float] = []
 
     def copy(self):
         c = WindowLearner(self.k, self.eta, self.eps, self.pi_star, self.gamma,
-                          self.theta)
+                          self.theta, self.score_lag)
         c.hist = list(self.hist)
         return c
 
@@ -92,13 +96,14 @@ class WindowLearner:
     def losses(self):
         h, n, ps = self.hist, len(self.hist), self.pi_star
         L_cb = sum((h[-(j + 1)] - ps) ** 2 for j in range(min(self.k, n)))
-        L_bl = sum((h[-(j + 1)] - h[-(j + 2)]) ** 2
-                   for j in range(min(self.k, n - 1)))
+        g = self.score_lag
+        L_bl = sum((h[-(j + 1)] - h[-(j + 1 + g)]) ** 2
+                   for j in range(max(0, min(self.k, n - g))))
         return L_cb, L_bl
 
     def update(self, pi_t):
         self.hist.append(float(pi_t))
-        if len(self.hist) > self.k + 1:
+        if len(self.hist) > self.k + self.score_lag:
             del self.hist[0]
         L_cb, L_bl = self.losses()
         if self.gamma is None:
@@ -400,6 +405,11 @@ def _extended_path(learner, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
     rational = P['lam'] >= 1.0
     c0 = (P['pi_star'], 0.0, 0.0) if rational else learner.coeffs()
     coef = [c0] * H
+    if P.get('start_guess') is not None and not rational:
+        # start the iteration from another path of shares (two-rule learners
+        # only); used to check that the fixed point does not depend on the start
+        g = float(P['start_guess'])
+        coef = [c0] + [(g * P['pi_star'], 1.0 - g, 0.0)] * (H - 1)
     zlb = [False] * H if P.get('zlb') else None
     tight = [False] * H if P.get('kappa_tight') is not None else None
     resid = 0.0
@@ -452,7 +462,8 @@ def solve(params, T, eu=None, er=None, ev=None, rho_u=None, rho_r=None,
              lam=params.get('lambda_fire', 0.35), pi_star=params['pi_star'],
              rn_bar=params['rn_bar'], zlb=bool(params.get('zlb', False)),
              kappa_tight=params.get('kappa_tight'),
-             y_kink=params.get('y_kink', 0.0))
+             y_kink=params.get('y_kink', 0.0),
+             start_guess=params.get('start_guess'))
     ps = P['pi_star']
     rho_u = params.get('rho_u', 0.5) if rho_u is None else rho_u
     rho_r = params.get('rho_r', 0.9) if rho_r is None else rho_r

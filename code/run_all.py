@@ -7,6 +7,7 @@ Orchestrates the full replication pipeline for "An Adaptive-Hybrid New-Keynesian
 Usage:
     python run_all.py              # Run full pipeline (sims -> empirical -> figures -> tables)
     python run_all.py --figures    # Only regenerate figures (assumes output/simulations exists)
+    python run_all.py --paper      # Only what the rebuilt paper in manuscript/rebuild uses
 
 Pipeline Stages:
 1. Simulations: Run models, save results to output/simulations/
@@ -54,7 +55,31 @@ def main():
     parser = argparse.ArgumentParser(description="Replication Master Script")
     parser.add_argument('--figures', action='store_true', help="Only run figure generation")
     parser.add_argument('--tables', action='store_true', help="Only run table generation")
+    parser.add_argument('--paper', action='store_true',
+                        help="Run only what the rebuilt paper (manuscript/rebuild) uses")
     args = parser.parse_args()
+
+    if args.paper:
+        # The rebuilt paper reads these results and nothing else. Afterwards:
+        #   python manuscript/rebuild/make_numbers.py
+        #   python manuscript/rebuild/make_figures.py
+        sim = CODE_DIR / 'simulations'
+        for rel, what in (
+                ('section_4_rebuild/analytics_check.py', "Closed forms and checks of the solver"),
+                ('section_4_rebuild/time_away.py', "Time away from the target"),
+                ('section_4_rebuild/stability_map.py', "Stability map"),
+                ('section_4_rebuild/scar_length.py', "Longer memory"),
+                ('section_4_rebuild/stabilization.py', "Appendix: a rule that follows the trend"),
+                ('section_3/episodes.py', "Textbook model, fixed share and rule switching"),
+                ('section_3/three_model_comparison.py', "Sequence of shocks, kinked curve"),
+                ('section_3/transmission_lags.py', "Cost-push shock by initial credibility"),
+                ('section_3/phillips_curve.py', "Phillips curve on simulated data"),
+                ('section_3/policy.py', "Policy experiments"),
+                ('section_3/sensitivity.py', "Sensitivity to the behavioural parameters")):
+            run_script(sim / rel, what)
+        run_script(CODE_DIR / 'empirical' / 'survey_test' / 'evidence.py', "Survey expectations")
+        print("\nPAPER PIPELINE COMPLETE")
+        return
 
     # ---------------------------------------------------------
     # 1. SIMULATIONS

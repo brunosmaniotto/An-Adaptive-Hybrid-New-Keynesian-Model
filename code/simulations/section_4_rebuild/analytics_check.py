@@ -159,6 +159,32 @@ print(f"   halving the shock divides the movement of the share by {small.share_r
       f" and the gap to the fixed-share model by {small.gap_ratio.min():.2f} to {small.gap_ratio.max():.2f}; all converged: {bool(local.converged.all())}")
 assert local.converged.all() and abs(small.share_ratio - 4).max() < 0.05 and abs(small.gap_ratio - 8).max() < 0.1
 
+# 8. the fixed point of the extended path does not depend on where the
+#    iteration starts: the three main experiments from the resting share and
+#    two from low credibility, each started from a path with nobody, half or
+#    everybody on the target instead of the current share.
+rows = []
+CASES8 = (('demand rise', dict(er=0.02, rho_r=0.9), th0), ('demand fall', dict(er=-0.02, rho_r=0.9), th0),
+          ('cost-push', dict(eu=0.005, rho_u=0.85), th0), ('cost-push, share 0.2', dict(eu=0.005, rho_u=0.85), 0.2),
+          ('demand rise, share 0.2', dict(er=0.02, rho_r=0.9), 0.2))
+for name, sh, start in CASES8:
+    kw = {}
+    for key in ('eu', 'er'):
+        if key in sh:
+            e8 = np.zeros(80); e8[4] = sh[key]; kw[key] = e8
+    kw.update({k_: v_ for k_, v_ in sh.items() if k_.startswith('rho')})
+    ref = solve(dict(P), 80, theta0=start, **kw)
+    for guess in (0.0, 0.5, 1.0):
+        p8 = dict(P); p8['start_guess'] = guess
+        alt = solve(p8, 80, theta0=start, **kw)
+        rows.append(dict(case=name, guess=guess, converged=bool(ref.converged and alt.converged),
+                         max_gap_points=400 * float(np.abs(alt.pi - ref.pi).max())))
+starts = pd.DataFrame(rows)
+starts.to_csv(out / 'starting_guess.csv', index=False)
+print(f"8. starting guess: {len(starts)} runs, all converged: {bool(starts.converged.all())}, "
+      f"largest gap in inflation {starts.max_gap_points.max():.1e} points")
+assert starts.converged.all() and starts.max_gap_points.max() < 1e-6
+
 pd.DataFrame([dict(draws=n_draws, checked=n_checked, disagreements=n_wrong,
                    grid_cells=len(df), grid_largest_gap=round(worst, 4),
                    band_points=round(400 * band, 2),

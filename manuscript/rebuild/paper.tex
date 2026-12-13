@@ -31,14 +31,14 @@
 \newcommand{\pit}{\hat{\pi}}
 
 \title{An Adaptive-Hybrid New Keynesian Model}
-\author{Bruno Cittolin Smaniotto\thanks{Replication material: \url{https://github.com/brunosmaniotto/An-Adaptive-Hybrid-New-Keynesian-Model}. This is a first complete draft of the rebuilt paper. Open points are marked in boxes.}}
+\author{Bruno Cittolin Smaniotto\thanks{Replication material: \url{https://github.com/brunosmaniotto/An-Adaptive-Hybrid-New-Keynesian-Model}. Every number in the text and tables is generated from the result files by the code there.}}
 \date{Draft of 13 December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Inflation is easy to control at some times and hard at others, and the textbook New Keynesian model has no variable that tells the two apart. We add one. Agents who would rather not follow inflation forecast with the central bank's target while it works and with last quarter's inflation once it has failed, and a fraction of rational agents know this. The share still on the target measures credibility and is a state variable. When it is high the model is one of anchored expectations, in which a large rise or fall in demand moves inflation little. When it is low the model is one of indexation, in which inflation inherits its past. Neither regime is new. What the model adds is the passage between them: credibility is lost with time spent away from the target, on either side of it, and returns only after inflation does. Four results follow. Bringing inflation back from 10 percent costs \N{cost4} percent of a year's output after one year there and \N{cost20} after five. Near the target any response of the interest rate to inflation gives a unique stable outcome, by a closed-form condition that is exact for small shocks, and a weak rule fails once a shock is large enough to use credibility up, so that the Taylor principle is insurance against large shocks. A credible central bank can wait a year to see what kind of shock it faces, and one without credibility cannot. A sharp tightening buys credibility back years sooner, and taking inflation below the target loses it again. The model is an illustration in three equations and is not estimated.
+\noindent Inflation is easy to control at some times and hard at others, and the textbook New Keynesian model has no variable that tells the two apart. We add one. Agents who would rather not follow inflation forecast with the central bank's target while it works and with last quarter's inflation once it has failed, and a fraction of rational agents know this. The share still on the target measures credibility and is a state variable. When it is high the model is one of anchored expectations, and when it is low one of indexation. Neither regime is new. What the model adds is the passage between them: credibility is lost with time spent away from the target, on either side of it, and returns only after inflation does. Four results follow. Bringing inflation back from 10 percent costs \N{cost4} percent of a year's output after one year there and \N{cost20} after five. Near the target any response of the interest rate to inflation gives a unique stable outcome, by a closed-form condition that is exact for small shocks, and the Taylor principle is insurance against large ones. A credible central bank can wait a year to see what kind of shock it faces. A sharp tightening buys credibility back years sooner, and taking inflation below the target loses it again. The model is an illustration in three equations and is not estimated.
 \end{abstract}
 
 \section{Introduction}
@@ -77,8 +77,6 @@ A different line changes the supply side. \citet{benigno2023baaack} let the Phil
 
 None of the ingredients is ours, then. The contribution is to put them into one model, next to the textbook one, and to follow the passage between the regimes. Five results come from that and, as far as we know, from none of the parts: the cost of a disinflation as a function of the time inflation has been away, where the textbook model gives zero and a fixed share gives a constant; the largest shock that a weak policy rule survives; the value of waiting as a function of credibility; the finding that a sharp tightening is repaid at the next shock and not in the current disinflation; and the absence of any gain from taking inflation below the target.
 
-\gap{Read in the published versions: \citet{hommes2019}, \citet{gabaix2020}, \citet{branch2009}. Read in a working-paper version or from the abstract only, and still to be checked against the journals: \citet{brazier2008}, \citet{degrauwe2011}, \citet{massaro2013}, \citet{hommes2019b}, \citet{pfauti2024}, \citet{bracha2025}, \citet{gibbs2017}, \citet{harding2022, harding2023}. Described from memory or from the summary in \citet{hommes2019}: \citet{branch2004model, branch2007}, \citet{erceg2003imperfect}, \citet{goodfriend2005}, \citet{cornea2019}, \citet{carvalho2023}, \citet{gati2023}. The entries in \texttt{references\_new.bib} have the same status.}
-
 \section{The model}
 \label{sec:model}
 
@@ -104,7 +102,7 @@ Agents judge the rules by their squared errors over the last $k$ quarters,
 \begin{equation}
 L^{T}_t = \sum_{s=t-k+1}^{t} (\pi_s-\pi^*)^2, \qquad L^{L}_t = \sum_{s=t-k+1}^{t} (\pi_s-\pi_{s-1})^2 . \label{eq:loss}
 \end{equation}
-An agent who reconsiders in quarter $t$ keeps or adopts the target rule unless it has done worse than the last-inflation rule by more than $\varepsilon$, the attention cost. Costs differ a little across agents, so the choice is smooth in the aggregate: the probability of choosing the target rule is
+The last-inflation rule is scored here on its error one quarter ahead. With the timing described below it is used to forecast two quarters ahead, and scoring it on $\pi_s-\pi_{s-2}$ instead changes little (Appendix \ref{app:sensitivity}). An agent who reconsiders in quarter $t$ keeps or adopts the target rule unless it has done worse than the last-inflation rule by more than $\varepsilon$, the attention cost. Costs differ a little across agents, so the choice is smooth in the aggregate: the probability of choosing the target rule is
 \begin{equation}
 p_t = \frac{1}{1+\exp\left[\gamma\left(L^{T}_t - L^{L}_t - \varepsilon\right)\right]} . \label{eq:logit}
 \end{equation}
@@ -131,6 +129,8 @@ Substituting in \eqref{eq:pc} and writing $\pit_t=\pi_t-\pi^*$,
 \pit_t = \beta\lambda\, \E_t \pit_{t+1} + \beta(1-\lambda)(1-\theta_{t-1})\, \pit_{t-1} + \kappa y_t + u_t . \label{eq:hybrid}
 \end{equation}
 This is the hybrid Phillips curve of \citet{gali1999} with a backward-looking weight that moves. At $\lambda=1$ the model is the textbook one. At $\theta_{t-1}=1$ the lag disappears and inflation is less persistent than in the textbook model, because most agents expect the target whatever the shock. At $\theta_{t-1}=0$ the weight on past inflation is at its maximum, $\beta(1-\lambda)$.
+
+Two assumptions are built into these equations. The first is aggregation. Writing \eqref{eq:pc} and \eqref{eq:is} with the average of one-quarter-ahead forecasts is what the textbook derivation gives under heterogeneous beliefs if agents' forecasts satisfy the axioms of \citet{branch2009}; \citet{hommes2019} derive the same form from microfoundations in their online appendix. With decision rules over an infinite horizon, forecasts at all horizons would enter \citep{massaro2013}, and we do not follow that route. The second is that all agents forecast output rationally while only a fraction forecast inflation rationally. This cannot come from one agent's problem, since a rational forecast of output uses a rational forecast of inflation. It is a device to keep a single behavioural channel and should be read as one. In \citet{hommes2019} both forecasts switch.
 
 \subsection{Solution and parameters}
 
@@ -161,11 +161,11 @@ $\gamma\varepsilon$ & Sharpness of the choice & 2.5 \\
 \end{tabular}
 \end{table}
 
-The textbook block takes its values from the literature. The discount factor and the unit elasticity are those of \citet{gali2015monetary}, the policy rule is that of \citet{taylor1993discretion} with the output coefficient divided by four because inflation is quarterly, and the slope of the Phillips curve is toward the flat end of the estimates \citep{gali1999, hazell2022slope}.
+The textbook block takes its values from the literature. The discount factor and the unit elasticity are those of \citet{gali2015monetary}, and the policy rule is that of \citet{taylor1993discretion} with the output coefficient divided by four because inflation is quarterly. The slope of the Phillips curve is the value that \citet{hommes2019} take from Woodford's calibration; estimates from regional data are flatter \citep{hazell2022slope}. The mean of the natural rate is 2 percent a year, which is not what a discount factor of 0.99 implies. Its level plays no role in a linear model without a lower bound.
 
-The behavioural parameters have no estimates to lean on and are chosen to be round. The attention cost $\varepsilon$ is the square of one point of annual inflation: over the window, the target rule is forgiven a disadvantage worth one such miss. By Result \ref{res:band} below this gives an anchored band of about half a point on each side of the target, narrower than the tolerance of one point that several inflation-targeting central banks announce. The window is three quarters. A tenth of agents reconsider each quarter, so that credibility has a half-life of under two years and is lost over years, not quarters. The sharpness of the choice is set so that $\gamma\varepsilon=2.5$, which puts \N{thetarest} of the boundedly rational agents on the target when inflation is at rest. The rational share is about a third; Proposition \ref{prop:taylor} shows in closed form how the results depend on it.
+Two implications of these values should be on record. At rest the Phillips curve \eqref{eq:hybrid} puts a weight of \N{cal.wfwd} on expected inflation and \N{cal.wlag} on lagged inflation, and the remaining \N{cal.wtarget} of the weight of expectations falls on the target. In the estimates of \citet{gali1999} the forward-looking term dominates and the two weights sum to about one. Ours do so only when credibility is gone. The second implication is that the long-run curve is far from vertical while expectations are anchored: an output gap of one percent held for good raises inflation by \N{cal.longrun} points. This is the Phillips curve of anchored expectations, the case that \citet{hazell2022slope} argue fits the United States after the 1980s, and it is the source of the muted responses of Section \ref{sec:episodes}.
 
-\gap{The sources in this paragraph are those of the thesis version and have to be checked against the published texts, in particular what the cited estimates of the slope are; the remark on tolerance bands needs a source.}
+The behavioural parameters have no estimates to lean on and are chosen to be round. The attention cost $\varepsilon$ is the square of one point of annual inflation: over the window, the target rule is forgiven a disadvantage worth one such miss. By Result \ref{res:band} below this gives an anchored band of about half a point on each side of the target, narrower than the range of one point on each side that several inflation-targeting central banks announce, the Bank of Canada and the Reserve Bank of New Zealand among them. The window is three quarters. A tenth of agents reconsider each quarter, so that credibility has a half-life of under two years and is lost over years, not quarters. The sharpness of the choice is set so that $\gamma\varepsilon=2.5$, which puts \N{thetarest} of the boundedly rational agents on the target when inflation is at rest. The rational share is about a third; Proposition \ref{prop:taylor} shows in closed form how the results depend on it.
 
 \section{Credibility as a state}
 \label{sec:state}
@@ -214,6 +214,13 @@ $T$ & Share on target & Quarters & Output lost & Quarters & Output gained & Quar
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_away}
+\caption{Time away from the target. Left: cumulative output gap on the way back from 10 percent inflation, by the number of years spent there, with rule switching, with the share fixed at its resting value, and in the textbook model. Right: share of boundedly rational agents still on the target rule when the return begins.}
+\label{fig:away}
+\end{figure}
 
 In the textbook model the history is irrelevant. Inflation is at target in the first quarter and no output is lost. The same is true, to the second decimal, of an economy in which the anchored share is fixed: with most agents expecting the target whatever happened, the return takes one quarter and costs \N{fixedcost} percent of output after any history. The cost of time away is entirely the work of switching. With it, the cost of returning from 10 percent is negligible after one quarter and \N{cost4} percent of annual output after a year. It is \N{cost8} after two years, \N{cost12} after three and \N{cost20} after five, and it levels off near \N{cost80} once almost nobody is left on the target rule. The cost is convex in the time away for about five years and bounded afterwards.
 
@@ -289,6 +296,13 @@ Response to inflation & Cost-push shock & Demand shock \\
 \end{threeparttable}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_corridor}
+\caption{The largest shock a policy rule survives, by its response to inflation, starting from the resting share (Table \ref{tab:corridor}).}
+\label{fig:corridor}
+\end{figure}
+
 A rule that does not respond to inflation at all survives a cost-push shock of \N{cor.0.cost} points and no more. With a coefficient of one half the limit is \N{cor.50.cost} point, and with 0.9 it is \N{cor.90.cost}. From a coefficient of \N{cor.safe} on, which is above the frontier of \eqref{eq:tp} at zero credibility (\N{frontier0}), no shock in the range breaks the rule. Demand shocks leave more room because they move inflation less. So a weak rule is not safe because credibility is high. It is safe for as long as shocks are small enough to leave credibility high, and the shocks studied in the rest of the paper are not that small. With credibility as a state the Taylor principle becomes a statement about the size of the shocks a rule can take, and Proposition \ref{prop:taylor} is its benchmark for a given share. Two limits of the proposition should also be on record. ``Any rule'' means any response to inflation given the response to output: with no response to output the condition at the resting share is $\phi_\pi>\N{brest}$, and since $B\ge\lambda$ no level of credibility makes every rule stable. And the proposition is the long-run Taylor principle of \citet{woodford2003} and \citet{bullard2002} for a hybrid curve in which average expectations also enter the demand equation, which is why its right-hand side is $B$ and not one.
 
 \section{Inflation too high and too low}
@@ -298,7 +312,7 @@ This section runs three models through the same shocks: the textbook model, whic
 
 \subsection{Small shocks}
 
-When shocks are small enough to keep inflation inside the band most of the time, the two models are hard to tell apart. Under a sequence of small cost-push shocks the correlation between the two inflation paths is \N{ep.small.corr}, and the standard deviation of inflation in our model is \N{ep.small.sdratio} of that in the textbook model. The share on the target rule never falls below \N{ep.small.switching.share}. A period such as the Great Moderation is uninformative about the friction. It is also the period in which the textbook model was developed and fitted.
+When shocks are small enough to keep inflation inside the band most of the time, the state does not move and the model is the textbook one with an anchor. Under a sequence of small cost-push shocks the correlation between the two inflation paths is \N{ep.small.corr}, the standard deviation of inflation in our model is \N{ep.small.sdratio} of that in the textbook model, and the share on the target rule never falls below \N{ep.small.switching.share}. Inflation is somewhat more stable than in the textbook model and nothing reveals that credibility could be lost. A period such as the Great Moderation is uninformative about switching. It is also the period in which the textbook model was developed and fitted.
 
 \subsection{A rise and a fall in demand}
 
@@ -364,7 +378,7 @@ A shock that lasts one quarter is the same in all three models. A persistent one
 
 That state matters for the next shock. A larger cost-push shock that arrives with the share on the target at 0.2 gives a peak of \N{ep.cred.low.peak} percent and \N{ep.cred.low.above} quarters above 3 percent; the same shock in an anchored economy gives \N{ep.cred.high.peak} and \N{ep.cred.high.above}. The time inflation takes to return after a given shock rises from \N{lag.80.quarters} quarters when the share starts at 0.8 to \N{lag.20.quarters} when it starts at 0.2. How long a given shock lasts depends on the credibility with which it is met.
 
-The same trade appears when shocks come in sequence and policy is slow to respond. With a rise in demand followed by three cost-push shocks and a policy coefficient of 1.1, the textbook model peaks at \N{tm.mix.textbook.peak} percent and takes \N{tm.mix.textbook.down} quarters from the peak to fall below 3 percent for good. Our model peaks at \N{tm.mix.switching.peak} and takes \N{tm.mix.switching.down}. Adding the kinked curve to ours raises the peak to \N{tm.mix.both.peak} and the way down to \N{tm.mix.both.down} quarters. The last mile is slow in our model for the reason given in Section \ref{sec:state}: by the time the shocks fade, few agents are still forecasting with the target.
+The same trade appears when shocks come in sequence and policy is slow to respond. The sequence is constructed for the purpose and is not an estimate of any episode: a rise in demand followed by three cost-push shocks, with a policy coefficient of 1.1. Then the textbook model peaks at \N{tm.mix.textbook.peak} percent and takes \N{tm.mix.textbook.down} quarters from the peak to fall below 3 percent for good. Our model peaks at \N{tm.mix.switching.peak} and takes \N{tm.mix.switching.down}. Adding the kinked curve to ours raises the peak to \N{tm.mix.both.peak} and the way down to \N{tm.mix.both.down} quarters. The last mile is slow in our model for the reason given in Section \ref{sec:state}: by the time the shocks fade, few agents are still forecasting with the target.
 
 \subsection{What the rational agents do}
 
@@ -419,11 +433,10 @@ A cost-push shock of two points arrives. It may be gone next quarter or it may h
 \label{tab:wait}
 \begin{tabular}{lccccc}
 \toprule
- & Transitory shock & \multicolumn{4}{c}{Persistent shock} \\
-\cmidrule(lr){2-2}\cmidrule(lr){3-6}
- & \multicolumn{3}{c}{Change in loss, percent} & \multicolumn{2}{c}{Output trough} \\
+ & \multicolumn{3}{c}{Change in loss from waiting, percent} & \multicolumn{2}{c}{Output trough, persistent shock} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-6}
- & Wait 1 year & Wait 1 year & Wait 2 years & Respond & Wait 1 year \\
+ & Transitory, & Persistent, & Persistent, & Rule from & Wait \\
+ & 1 year & 1 year & 2 years & the start & 1 year \\
 \midrule
 \input{tab_wait}
 \end{tabular}
@@ -552,7 +565,7 @@ Repeat the experiment of Table \ref{tab:away}. After ten years at zero inflation
 \section{What survey expectations say}
 \label{sec:evidence}
 
-The model is an illustration and we do not estimate it. Its switching rule can still be run on data. We feed the learner of Section \ref{sec:model} quarterly U.S. consumer price inflation, with the parameters of Table \ref{tab:cal} and a target of 2 percent, so that $\theta_t$ depends only on inflation up to the quarter before, and we ask whether the median one-year expectation of households in the Michigan survey behaves as $\theta_t\pi^*+(1-\theta_t)\pi_{t-1}$ says. The answer has a part that favours the model and a part that does not, and we report both.
+The model is an illustration and we do not estimate it. Its switching rule can still be run on data. We feed the learner of Section \ref{sec:model} quarterly U.S. consumer price inflation, with the parameters of Table \ref{tab:cal} and a target of 2 percent, so that the share used in a quarter depends only on inflation up to the quarter before, and we ask whether the median one-year expectation of households in the Michigan survey behaves as $\theta_{t-1}\pi^*+(1-\theta_{t-1})\pi_{t-1}$ says. The answer has a part that favours the model and a part that does not, and we report both.
 
 \begin{table}[htbp]
 \centering
@@ -578,7 +591,7 @@ The two regimes are in the data. In the \N{ept.all.low.n} quarters since 1978 in
 
 The passage between the regimes is where the paper's results are, and there the surveys do not support the baseline. After 1992 the pass-through is the same whatever the state of the rule: \N{ept.post.high.slope}, \N{ept.post.middle.slope} and \N{ept.post.low.slope} in the three rows. And the one large episode in that period went differently from the model. By the third quarter of 2021 the household median was \N{epi.excess.early} points above its average of 2015 to 2019, at a time when the rule still has \N{epi.share.early} of the agents on the target. The ratio of that excess to the excess of inflation over the last year was \N{epi.ratio.early} then and \N{epi.ratio.late} in the first quarter of 2023, while the weight on past inflation in the model rose from \N{epi.weight.early} to \N{epi.weight.late}. Households moved at once and in part, where the model has them move late and then by more. Forecasting the twelve quarters from 2021 to 2023 with everything fixed before 2020, the model's formula, shifted to match the survey's average level in 1992 to 2019, has a root mean squared error of \N{epi.rmse.stated} points, the survey's own last value \N{epi.rmse.last}, and regressions estimated on 1992 to 2019 with the model's regressor and with a fixed weight \N{epi.rmse.switch} and \N{epi.rmse.fixed}. Faster switching does not repair the timing. With a fifth of agents reconsidering each quarter the model predicts a peak of \N{epi.peak.fast} percent where the survey peaked at \N{epi.peak.survey}, and the error rises to \N{epi.rmse.fast}.
 
-Nor do the surveys separate attentive from inattentive agents in the way the model would suggest. In a regression of the median expectation on lagged inflation and on the regressor of the model, $(1-\theta_t)(\pi_{t-1}-\pi^*)$, from 1992 on, the second has a $t$-statistic of \N{epi.inter.t.professionals} for the Survey of Professional Forecasters and of \N{epi.inter.t.households} for households. If anything the rule describes professionals better.\footnote{A further test on the distribution of household answers, which asked whether the share of answers near the target moves over time as the learner says, did not improve on a constant share. It uses a file that has to be requested by hand from the survey and is not part of the replication pipeline. That switching between predictors fits the Michigan survey has been reported by \citet{branch2004model, branch2007}, with predictors and parameters that are estimated.}
+Nor do the surveys separate attentive from inattentive agents in the way the model would suggest. In a regression of the median expectation on lagged inflation and on the regressor of the model, $(1-\theta_{t-1})(\pi_{t-1}-\pi^*)$, from 1992 on, the second has a $t$-statistic of \N{epi.inter.t.professionals} for the Survey of Professional Forecasters and of \N{epi.inter.t.households} for households. If anything the rule describes professionals better. A test on the distribution of household answers, which asked whether the share of answers near the target moves over time as the learner says, did not improve on a constant share either.\footnote{That test uses a file that has to be requested by hand from the survey and is not part of the replication pipeline. That switching between predictors fits the Michigan survey has been reported by \citet{branch2004model, branch2007}, with predictors and parameters that are estimated.}
 
 We read this as follows. The survey evidence is consistent with the two ends of the model and says that the speed of the passage is wrong in the baseline, at least on the way up: people notice a large and visible inflation at once, which is in line with the evidence on attention thresholds \citep{pfauti2024, bracha2025}. A rate of reconsideration that rises with the size of the miss would bring the two together. We have not built that version, and the results on time away from the target should be read with this in mind. The speed of switching is also one of the parameters on which the state depends strongly in Appendix \ref{app:sensitivity}.
 
@@ -607,7 +620,9 @@ Write the average forecast of the boundedly rational agents in quarter $s$ as $a
 
 The plan is followed until the next innovation, when the procedure starts again from the state then reached. If the iteration has not settled after 60 rounds the update is damped, and after 400 rounds the run is recorded as not converged. The tables report converged runs only; in Table \ref{tab:corridor} and in Appendix \ref{app:trend} a policy response is counted as failing when the iteration does not converge or inflation does not return to the target. Announced paths for the policy coefficients enter step 2 directly, and the kinked Phillips curve of Section \ref{sec:episodes} adds the set of quarters above the kink to the fixed point.
 
-Two checks are part of the replication code. At $\lambda=1$ the solver reproduces the closed-form response of the textbook model to a cost-push shock to within rounding error. Proposition \ref{prop:taylor} does not use the solver; it is checked against a direct count of the roots of the linear system in \N{draws} random parameter draws.
+The solution concept is certainty equivalence: after each surprise agents act as if no further shock will come. In a model whose mechanism is a nonlinearity this is a simplification with consequences. Uncertainty about future shocks does not affect today's choices, and since nothing disturbs inflation after the impulse, the last-inflation rule is never punished for chasing noise, which is why re-anchoring rests on the attention cost (Section \ref{sec:model}). What it buys is a model that can be solved exactly along each path and compared with the textbook model shock by shock. Existence is not guaranteed. It fails with an infinitely sharp choice, which is why the simulations use the smooth rule, and it fails for weak policy rules after large shocks, which Table \ref{tab:corridor} reports as a result. Every other run behind the tables of Sections \ref{sec:state} to \ref{sec:gears} converged. On uniqueness we have only a numerical check: started from a path with nobody, half or everybody on the target, the iteration reaches the same path in each of \N{sg.runs} runs covering the main experiments.
+
+Three further checks are part of the replication code. At $\lambda=1$ the solver reproduces the closed-form response of the textbook model to a cost-push shock to within rounding error. Near the steady state the share moves with the square of the shock, as Section \ref{sec:state} uses. Proposition \ref{prop:taylor} does not use the solver; it is checked against a direct count of the roots of the linear system in \N{drawsall} random parameter draws. The \N{drawsdropped} that fall on the frontier to within numerical precision are left unclassified, and the other \N{draws} agree with the proposition.
 
 \section{The attention cost}
 \label{app:attention}
@@ -652,6 +667,8 @@ The value $\varepsilon=1$, in squared points of annual inflation, is chosen for 
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
+
+The last row changes the way the last-inflation rule is scored. In the baseline it is judged on its error one quarter ahead, although agents use it two quarters ahead. Judged on the two-quarter error it looks worse, so fewer agents adopt it: the lowest share on the target after the rise in demand is \N{se.lag2.dshare} instead of \N{se.base.dshare}, and after the cost-push shock \N{se.lag2.cshare} instead of \N{se.base.cshare}. The peaks move by less than a tenth of a point.
 
 \section{A rule that follows the trend}
 \label{app:trend}
@@ -704,7 +721,7 @@ Two sums of coefficients are needed. First,
 \end{equation}
 so $1+A_2+A_1+A_0>0$ is condition \eqref{eq:tp}. Second, $-1+A_2-A_1+A_0=-1-a-t-mt-u-au<0$ for all admissible parameters.
 
-Proposition C.2 of \citet{woodford2003} states that a cubic has one root inside the unit circle and two outside if and only if one of three cases holds: (I) $1+A_2+A_1+A_0<0$ and $-1+A_2-A_1+A_0>0$; (II) $1+A_2+A_1+A_0>0$, $-1+A_2-A_1+A_0<0$ and $S\equiv A_0^2-A_0A_2+A_1-1>0$; (III) the first two inequalities of (II), $S<0$ and $|A_2|>3$.
+Proposition C.2 in Appendix C of \citet{woodford2003} states that a cubic has one root inside the unit circle and two outside if and only if one of three cases holds: (I) $1+A_2+A_1+A_0<0$ and $-1+A_2-A_1+A_0>0$; (II) $1+A_2+A_1+A_0>0$, $-1+A_2-A_1+A_0<0$ and $S\equiv A_0^2-A_0A_2+A_1-1>0$; (III) the first two inequalities of (II), $S<0$ and $|A_2|>3$.
 
 \emph{Necessity.} Case (I) is excluded by the second sum. Cases (II) and (III) require $1+A_2+A_1+A_0>0$, which is \eqref{eq:tp}. If the inequality in \eqref{eq:tp} is reversed, none of the three cases holds, so the number of roots inside the unit circle is not one, and the solution is not unique or does not exist.
 
@@ -723,8 +740,6 @@ R\ \ge\ R\big|_{t=1+u}=(1-u)\left[-a^2u+a(1+u)-1\right]=(1-u)(a-1)(1-au)\ \ge\ 0
 Therefore $S>0$ and case (II) applies.
 
 \paragraph{Boundary cases.} If $\lambda=0$, inflation is given by \eqref{eq:a1} without the expectation and the system has one predetermined and one free variable. Its characteristic polynomial is $q(z)=z^2-(m+\beta b)z+a\beta b$, with $q(-1)>0$, a positive product and a positive sum of roots, and $q(1)=-\sigma[\kappa(\phi_\pi-b)+(1-\beta b)\phi_y]$. Exactly one root is inside the unit circle if and only if $q(1)<0$, which is \eqref{eq:tp} with $B=b$. If $b=0$ (that is, $\theta=1$ or $\lambda=1$), the lag drops out, both variables are free, and the polynomial is $z^2-(a+t)z+mt$. Both roots are outside the unit circle if and only if $1-(a+t)+mt>0$, which is \eqref{eq:tp} with $B=\lambda$; the other two conditions for a quadratic hold because $mt>1$ and all coefficients alternate in sign. \qed
-
-\gap{The statement of Woodford's Proposition C.2 is from memory and was confirmed on 200,000 random cubics; the page reference and exact wording have to be taken from the book. The case $b=0$ should be written out in the same detail as the main case.}
 
 \bibliographystyle{../ecta}
 \bibliography{../references,references_new}

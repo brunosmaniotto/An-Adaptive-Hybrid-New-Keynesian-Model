@@ -26,7 +26,8 @@ CASES = [('baseline', {}),
          ('window of 1 quarter', dict(k=1)), ('window of 2 quarters', dict(k=2)), ('window of 6 quarters', dict(k=6)),
          ('a twentieth reconsider', dict(eta=0.05)), ('a fifth reconsider', dict(eta=0.20)),
          ('attention cost a quarter as large', dict(eps_scale=0.25)), ('attention cost four times as large', dict(eps_scale=4.0)),
-         ('choice four times as sharp', dict(sharp=4.0)), ('choice ten times as sharp', dict(sharp=10.0))]
+         ('choice four times as sharp', dict(sharp=4.0)), ('choice ten times as sharp', dict(sharp=10.0)),
+         ('last-inflation rule scored two quarters ahead', dict(score_lag=2))]
 
 
 def imp(size, at=4):
@@ -45,7 +46,8 @@ for name, ch in CASES:
     rest = 1.0 / (1.0 + math.exp(-ge))
     row = dict(case=name, band_points=round(400 * math.sqrt(p['epsilon'] / p['k']), 2), share_at_rest=round(rest, 2))
     for tag, kw in (('demand', dict(er=imp(0.02), rho_r=0.9)), ('cost', dict(eu=imp(0.005), rho_u=0.85))):
-        lr = WindowLearner(p['k'], p['eta'], p['epsilon'], p['pi_star'], p['gamma'], rest)
+        lr = WindowLearner(p['k'], p['eta'], p['epsilon'], p['pi_star'], p['gamma'], rest,
+                           score_lag=ch.get('score_lag', 1))
         r = solve(p, T, learner=lr, **kw)
         a = 400 * r.pi
         row[f'{tag}_peak'] = round(a.max(), 2)

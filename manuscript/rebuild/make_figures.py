@@ -46,3 +46,45 @@ ax[0, 1].text(16, -1.3, 'Textbook and kinked\ncurve coincide', color=INK, fontsi
 fig.savefig(HERE / 'fig_demand.pdf', bbox_inches='tight')
 fig.savefig(HERE / 'fig_demand.png', dpi=140, bbox_inches='tight')
 print('fig_demand written')
+
+
+# ---------------------------------------------------------------- time away and the size of shock a rule survives
+import pandas as pd                                     # noqa: E402
+BLUE, ORANGE = '#257de0', '#f47230'
+ta = pd.read_csv(ROOT / 'output' / 'simulations' / 'section_4_rebuild' / 'time_away.csv')
+hi = ta[ta.inflation == 10.0].sort_values('quarters_away')
+yrs = hi.quarters_away / 4.0
+fig, ax = plt.subplots(1, 2, figsize=(6.6, 2.7), gridspec_kw=dict(wspace=0.3))
+a = ax[0]
+a.plot(yrs, -hi.baseline_cum_output, color=BLUE, lw=2.0, marker='o', ms=3.5)
+a.plot(yrs, -hi.fixed_cum_output, color=ORANGE, lw=2.0, ls=(0, (1, 1.5)))
+a.plot(yrs, -hi.standard_cum_output, color='#4a4a4a', lw=1.6, ls=(0, (5, 3)))
+a.text(yrs.iloc[-1], -hi.baseline_cum_output.iloc[-1] - 0.25, 'Rule switching', color=INK, fontsize=8, ha='right', va='top')
+a.text(yrs.iloc[-1], 0.22, 'Nobody switches, and textbook', color=INK, fontsize=8, ha='right', va='bottom')
+a.set_xlabel('Years at 10 percent inflation'); a.set_ylabel('Output lost on the way back,\npercent of a year')
+a.grid(axis='y', color=GRID, lw=0.6); a.set_ylim(-0.2, None)
+b = ax[1]
+b.plot(yrs, hi.baseline_share_on_target, color=BLUE, lw=2.0, marker='o', ms=3.5)
+b.set_xlabel('Years at 10 percent inflation'); b.set_ylabel('Share on the target rule')
+b.set_ylim(0, 1); b.grid(axis='y', color=GRID, lw=0.6)
+fig.savefig(HERE / 'fig_away.pdf', bbox_inches='tight')
+fig.savefig(HERE / 'fig_away.png', dpi=140, bbox_inches='tight')
+print('fig_away written')
+
+co = pd.read_csv(ROOT / 'output' / 'simulations' / 'section_3' / 'policy_corridor.csv')
+cap = float(co.largest_shock_fixed.max())
+fig, a = plt.subplots(figsize=(4.6, 2.9))
+for kind, color, ls, label in (('cost-push', BLUE, '-', 'Cost-push shock'), ('demand', ORANGE, (0, (4, 2)), 'Demand shock')):
+    g = co[co.shock == kind].sort_values('phi_pi')
+    inside = g[~g.capped_free]
+    a.plot(inside.phi_pi, inside.largest_shock_free, color=color, ls=ls, lw=2.0, marker='o', ms=4)
+    a.text(inside.phi_pi.iloc[0] + 0.02, inside.largest_shock_free.iloc[0] + 1.0, label, color=INK, fontsize=8, va='bottom')
+first_safe = float(co[co.capped_free].phi_pi.min())
+a.axvspan(first_safe, co.phi_pi.max() + 0.05, color=GRID, lw=0)
+a.text((first_safe + co.phi_pi.max() + 0.05) / 2, cap / 2, 'No shock up to\n%d points\nbreaks the rule' % cap, color=INK, fontsize=8, ha='center', va='center')
+a.set_xlim(-0.05, co.phi_pi.max() + 0.05); a.set_ylim(0, cap)
+a.set_xlabel('Response of the interest rate to inflation'); a.set_ylabel('Largest shock survived, points')
+a.grid(axis='y', color=GRID, lw=0.6)
+fig.savefig(HERE / 'fig_corridor.pdf', bbox_inches='tight')
+fig.savefig(HERE / 'fig_corridor.png', dpi=140, bbox_inches='tight')
+print('fig_corridor written')
