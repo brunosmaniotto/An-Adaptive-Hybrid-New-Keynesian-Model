@@ -7,10 +7,12 @@
 \usepackage{caption}
 \usepackage{mathptmx}
 \usepackage[T1]{fontenc}
+\renewcommand{\ttdefault}{pcr}
 \usepackage[margin=1.2in]{geometry}
 \usepackage{setspace}
 \usepackage{threeparttable}
 \usepackage{hyperref}
+\urlstyle{same}
 \setstretch{1.2}
 \captionsetup{labelfont=bf}
 \hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
@@ -29,7 +31,7 @@
 \newcommand{\pit}{\hat{\pi}}
 
 \title{An Adaptive-Hybrid New Keynesian Model}
-\author{Bruno Cittolin Smaniotto\thanks{Replication material: \url{https://github.com/brunosmaniotto/An-Adaptive-Hybrid-New-Keynesian-Model}. This is a partial draft of the rebuilt paper. Sections 1 to 5 and Appendix A are written; Sections 6 to 8 are listed at the end with their planned content.}}
+\author{Bruno Cittolin Smaniotto\thanks{Replication material: \url{https://github.com/brunosmaniotto/An-Adaptive-Hybrid-New-Keynesian-Model}. This is a first complete draft of the rebuilt paper. Open points are marked in boxes.}}
 \date{Draft of 13 December 2026}
 
 \begin{document}
@@ -120,11 +122,9 @@ This is the hybrid Phillips curve of \citet{gali1999} with a backward-looking we
 
 \subsection{Solution and parameters}
 
-Shocks arrive as surprises and are known to follow first-order autoregressions afterwards. Given the state in the quarter of a shock, rational agents compute the perfect-foresight path of inflation, output and credibility, which is a fixed point because credibility depends on the path and the path on credibility. One algorithm, described in the appendix, solves every exercise in the paper; at $\lambda=1$ it reproduces the closed-form solution of the textbook model.
+Shocks arrive as surprises and are known to follow first-order autoregressions afterwards. Given the state in the quarter of a shock, rational agents compute the perfect-foresight path of inflation, output and credibility, which is a fixed point because credibility depends on the path and the path on credibility. One algorithm, described in Appendix \ref{app:solution}, solves every exercise in the paper; at $\lambda=1$ it reproduces the closed-form solution of the textbook model.
 
-\gap{Appendix on the solution method to be written from \texttt{code/models/solver.py}.}
-
-Table \ref{tab:cal} lists the parameters. The textbook block is standard. Of the four behavioural parameters, $\varepsilon$ is set so that a rule is forgiven a miss of one point of annualized inflation, $k$ to three quarters, $\eta$ so that a tenth of agents reconsider each quarter, and $\lambda$ to about a third. Nothing is estimated. All inflation rates in the text are annualized.
+Table \ref{tab:cal} lists the parameters. Nothing is estimated, and all inflation rates in the text are annualized.
 
 \begin{table}[htbp]
 \centering
@@ -149,7 +149,11 @@ $\gamma\varepsilon$ & Sharpness of the choice & 2.5 \\
 \end{tabular}
 \end{table}
 
-\gap{Sources for the textbook parameters and the argument for each behavioural value to be rewritten. The thesis version motivates $\varepsilon$ with magnitudes from the rational-inattention literature; that argument was stated in annual units and still applies to the value used here, but its figures have not been re-derived.}
+The textbook block takes its values from the literature. The discount factor and the unit elasticity are those of \citet{gali2015monetary}, the policy rule is that of \citet{taylor1993discretion} with the output coefficient divided by four because inflation is quarterly, and the slope of the Phillips curve is toward the flat end of the estimates \citep{gali1999, hazell2022slope}.
+
+The behavioural parameters have no estimates to lean on and are chosen to be round. The attention cost $\varepsilon$ is the square of one point of annual inflation: over the window, the target rule is forgiven a disadvantage worth one such miss. By Result \ref{res:band} below this gives an anchored band of about half a point on each side of the target, narrower than the tolerance of one point that several inflation-targeting central banks announce. The window is three quarters. A tenth of agents reconsider each quarter, so that credibility has a half-life of under two years and is lost over years, not quarters. The sharpness of the choice is set so that $\gamma\varepsilon=2.5$, which puts \N{thetarest} of the boundedly rational agents on the target when inflation is at rest. The rational share is about a third; Proposition \ref{prop:taylor} shows in closed form how the results depend on it.
+
+\gap{The sources in this paragraph are those of the thesis version and have to be checked against the published texts, in particular what the cited estimates of the slope are; the remark on tolerance bands needs a source. The decision-theoretic appendix of the thesis, which motivated $\varepsilon$ with magnitudes from the rational-inattention literature, is not carried over; whether to rebuild it is an open choice.}
 
 \section{Credibility as a state}
 \label{sec:state}
@@ -557,6 +561,23 @@ The paper's results are properties of that state. Credibility is lost with time 
 The model is small on purpose and the claims are of the same size. It is not estimated. Announcements move only the rational agents. It has no lower bound on the interest rate, no fiscal side, and a central bank that knows the state of expectations. The switching rule fits what households say they expect across two inflations forty years apart, and does not fit professional forecasters. The friction is one of several that can make the Phillips curve backward-looking; what it adds is a reason why the degree of backward-lookingness changes, and a measure of it that a central bank can lose and has to earn back.
 
 \appendix
+\section{Solution method}
+\label{app:solution}
+
+Every exercise is solved by one algorithm (\texttt{code/models/solver.py}). Shocks are surprises: in the quarter in which an innovation arrives, agents learn it and expect no further innovations, so the shock is expected to decay at its autoregressive rate. From that quarter rational agents need the perfect-foresight path of the economy, which is a fixed point, because the path depends on the shares on each rule and the shares on the path.
+
+Write the average forecast of the boundedly rational agents in quarter $s$ as $a_s+b_s\pi_{s-1}+c_s\pi_{s-2}$. In the baseline $a_s=\theta_{s-1}\pi^*$, $b_s=1-\theta_{s-1}$ and $c_s=0$; with the trend rule of Section \ref{sec:gears} $c_s$ is minus the share on that rule, and with the experience rule $a_s$ includes that rule's average. The algorithm has three steps.
+
+\begin{enumerate}
+\item Guess a path $\{a_s,b_s,c_s\}$ for the next $H=160$ quarters, starting from the current values held constant.
+\item Given the guess, \eqref{eq:pc} to \eqref{eq:tr} with \eqref{eq:avg} form a linear system with coefficients that vary over time. Assume that after quarter $H$ inflation is at the target and the output gap is zero, and solve backward for decision rules that give $\pi_s$ and $y_s$ as linear functions of $\pi_{s-1}$ and $\pi_{s-2}$, a two-by-two system per quarter. Then simulate forward from the current state.
+\item Run the simulated inflation path through \eqref{eq:loss} to \eqref{eq:theta} to obtain a new path of shares and coefficients. Repeat from step 2 until no coefficient changes by more than $10^{-11}$.
+\end{enumerate}
+
+The plan is followed until the next innovation, when the procedure starts again from the state then reached. If the iteration has not settled after 60 rounds the update is damped, and after 400 rounds the run is recorded as not converged. The tables report converged runs only; in Section \ref{sec:gears} a policy response is counted as failing when the iteration does not converge or inflation does not return to the target. Announced paths for the policy coefficients enter step 2 directly, and the kinked Phillips curve of Section \ref{sec:episodes} adds the set of quarters above the kink to the fixed point.
+
+Two checks are part of the replication code. At $\lambda=1$ the solver reproduces the closed-form response of the textbook model to a cost-push shock to within rounding error. Proposition \ref{prop:taylor} does not use the solver; it is checked against a direct count of the roots of the linear system in \N{draws} random parameter draws.
+
 \section{Proof of Proposition \ref{prop:taylor}}
 \label{app:proof}
 

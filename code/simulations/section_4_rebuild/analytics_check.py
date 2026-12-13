@@ -105,11 +105,28 @@ for _ in range(40000):
     n_checked += 1
     stable = classify(Q, (th, 1 - th, 0.0), phi, phi_y=Q['phi_y'], lam=lam) == 'stable'
     n_wrong += int(stable != (margin > 0))
+# 5. the solver at lambda = 1 against the closed form of the textbook model
+#    after a cost-push shock: inflation gap = A u_t with
+#    A = 1 / (1 - beta rho + kappa sigma (phi_pi - rho) / (1 - rho + sigma phi_y))
+from solver import solve                             # noqa: E402
+textbook_gap = 0.0
+for rho in (0.0, 0.5, 0.85):
+    p1 = dict(P); p1['lambda_fire'] = 1.0
+    eu = np.zeros(60); eu[1] = 0.005
+    r = solve(p1, 60, eu=eu, rho_u=rho)
+    A = 1.0 / (1 - P['beta'] * rho + P['kappa'] * P['sigma'] * (P['phi_pi'] - rho)
+               / (1 - rho + P['sigma'] * P['phi_y']))
+    exact = P['pi_star'] + A * r.u
+    textbook_gap = max(textbook_gap, float(np.abs(400 * (r.pi[1:] - exact[1:])).max()))
+print(f"5. solver at lambda = 1 against the closed form: largest gap {textbook_gap:.2e} points of annual inflation")
+assert textbook_gap < 1e-6
+
 pd.DataFrame([dict(draws=n_draws, checked=n_checked, disagreements=n_wrong,
                    grid_cells=len(df), grid_largest_gap=round(worst, 4),
                    band_points=round(400 * band, 2),
                    half_life=round(math.log(2) / -math.log(1 - ETA), 1),
                    share_at_rest=round(th0, 3),
-                   theta_star=round((1 - Bs) / (1 - P['lambda_fire']), 3))]
+                   theta_star=round((1 - Bs) / (1 - P['lambda_fire']), 3),
+                   textbook_gap=textbook_gap)]
              ).to_csv(out / 'analytics_summary.csv', index=False)
 print(f"4. random draws: {n_checked} of {n_draws} classified, {n_wrong} disagreements with the formula")
