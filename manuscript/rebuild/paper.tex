@@ -1,0 +1,315 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.2in]{geometry}
+\usepackage{setspace}
+\usepackage{threeparttable}
+\usepackage{hyperref}
+\setstretch{1.2}
+\captionsetup{labelfont=bf}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+
+% Every number in the text comes from numbers.tex, written by make_numbers.py
+% from the result files. An unknown key stops the run.
+\input{numbers}
+\makeatletter
+\newcommand{\N}[1]{\@ifundefined{num@#1}{\errmessage{Unknown number key: #1}}{\csname num@#1\endcsname}}
+\makeatother
+\newcommand{\gap}[1]{\par\medskip\noindent\fbox{\parbox{0.96\linewidth}{\small\textbf{Open point.} #1}}\par\medskip}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{result}{Result}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\pit}{\hat{\pi}}
+
+\title{An Adaptive-Hybrid New Keynesian Model}
+\author{Bruno Cittolin Smaniotto\thanks{Replication material: \url{https://github.com/brunosmaniotto/An-Adaptive-Hybrid-New-Keynesian-Model}. This is a partial draft of the rebuilt paper. Sections 1 to 3 and Appendix A are written; Sections 4 to 8 are listed at the end with their planned content.}}
+\date{Draft of 13 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Agents in this model forecast inflation with the cheapest rule that works. The central bank's target is a single number and costs nothing to track, so agents use it while it forecasts well and fall back on last quarter's inflation when it fails. The share of agents still forecasting with the target is a measure of credibility, and it is a state variable: it falls geometrically with the time inflation spends away from the target and is rebuilt only after inflation returns. We add this one friction to the textbook New Keynesian model with a fraction of rational agents, in the spirit of the hybrid Phillips curve, and compare the two models throughout. The output cost of removing one point of inflation rises from \N{costanchored} percent of annual output when expectations are anchored to \N{costgone} percent when credibility is gone, where the textbook model has no such state. The condition for a unique stable equilibrium becomes $\phi_\pi + (1-\beta B)\phi_y/\kappa > B$, in which $B$ falls with credibility, so the Taylor principle binds only when credibility is low. The model is an illustration of a mechanism in three equations and is not meant as a quantitative account of any episode.
+\end{abstract}
+
+\section{Introduction}
+
+Inflation is easy to control at some times and hard at others. When it has been low and stable for years, large shocks pass with little trace: the collapse in demand of 2008 produced almost no deflation, and oil prices in the 2000s rose about as much as in the 1970s without the same consequences. When it has been high for long, bringing it down takes a recession, as in 1980 to 1982, or fails repeatedly, as in the stabilization plans of Latin America before the 1990s. The textbook New Keynesian model has no variable that tells these situations apart. Its inflation depends on the shocks that are present and on the policy rule, and not on where inflation has been.
+
+This paper adds one such variable and asks how far it goes. The starting point is inattention. Tracking inflation takes effort, and the central bank offers a forecast that takes none: its target. An agent who forecasts with the target and is rarely wrong by much has no reason to do anything else. An agent who has been wrong by a lot, for several quarters, looks for a better rule, and the nearest one is to expect what inflation was last quarter. We model this choice directly. Each quarter a fraction of agents compare the recent errors of the two rules and keep the target unless it has done worse by more than a small margin, the cost of paying attention. Nobody in this group reasons about the structure of the economy or about the beliefs of others.
+
+Credibility is a by-product. The share of agents who still forecast with the target, $\theta_t$, summarizes how well the central bank has delivered on its goal in the recent past, and it determines how much of last quarter's inflation is carried into this quarter's expectations. The remaining agents, a fixed fraction $\lambda$, are rational and know all of this. The model is therefore a hybrid in the sense of \citet{gali1999}, with one difference that matters: the weight on past inflation is not a parameter. It is $(1-\lambda)(1-\theta_t)$, and the central bank earns or loses it.
+
+Three properties of $\theta_t$ follow from the switching rule and organize the paper. First, there is a band around the target, \N{band} points wide on each side in our calibration, inside which the target rule never loses followers, however long inflation stays there. Second, outside the band credibility decays geometrically with time: after $T$ quarters away, the share on the target is $(1-\eta)^{T-1}$ times what it was, a half-life of \N{halflife} quarters. Third, credibility returns only after inflation does. Together these make time spent away from the target the quantity that matters. After one year at 10 percent inflation, bringing inflation back costs \N{cost4} percent of a year's output in our model; after three years, \N{cost12}; after five, \N{cost20}; after ten, \N{cost40}. In the textbook model the cost is zero in every case, because the past does not matter there.
+
+The same state changes what monetary policy has to do. With the share on the target held at $\theta$, the model has a unique stable solution if and only if
+\[
+\phi_\pi + \frac{1-\beta B}{\kappa}\,\phi_y > B, \qquad B = 1-(1-\lambda)\theta ,
+\]
+where $B$ is the fraction of a permanent rise in inflation that reaches average expectations. With no credibility, $B=1$ and the condition is the Taylor principle. As credibility rises the bar falls, and once more than \N{thetastarpct} percent of the boundedly rational agents are on the target, any policy rule is stable in our calibration. Anchored expectations do the stabilizing work that the textbook model assigns to the interest rate. The reverse also holds, and it is the uncomfortable half: a central bank that lets credibility run down finds that the same rule that was more than enough has become barely enough.
+
+The remaining sections use the model on familiar ground, always against the textbook model with the same parameters and shocks. We look at shocks of different persistence, at the missing disinflation after 2008, at the surge of 2021 and its slow last mile, and at policy choices such as gradualism and looking through supply shocks. A final set of exercises changes one element of the menu of rules at a time: a third rule that extrapolates the trend gives inertial inflation and a point after which the usual policy response no longer works; a longer memory gives scars that outlast the episode; a rule based on one's own experience gives inflation that stays below target after a long stay near zero.
+
+We do not claim that the model explains these episodes. It has three equations and one friction. The claim is narrower: on each of these questions the model with the friction moves away from the textbook model in the direction of the data, with parameters fixed in advance, and the comparison isolates what the friction contributes. Where the friction does not help we say so. It does not describe the forecasts of professionals, which adjust smoothly, and it does not describe the distribution of household answers.
+
+\paragraph{Related literature.} The switching mechanism belongs to the family of \citet{brock1997}, in which agents choose among predictors according to past performance. We arrived at it from a different direction, the choice of an inattentive agent between a free forecast and a costly one, and the two routes meet. The closest paper is \citet{hommes2019}. They study a New Keynesian model in which agents switch between trusting the central bank's targets and expecting the last observation, they call the share of the first group the credibility of the central bank, and they show that with enough credibility the set of stabilizing policy rules is larger than under rational expectations. We share the two rules and the definition of credibility. We differ in four respects. Our model keeps a fraction of rational agents who understand the switching of the others, which is what makes it a hybrid and what lets rational agents amplify a loss of credibility. The target rule has an attention advantage, so that expectations re-anchor when inflation returns to target; with a symmetric choice the two rules tie at the target and credibility rests at one half. Switching is gradual, which makes credibility a slow state and gives the results on time away from target. And only inflation expectations are behavioural, so that every difference from the textbook model can be traced to one channel. \citet{cornea2019} estimate a Phillips curve with switching between a fundamentalist and a naive rule on U.S. data and find that the shares move substantially over time. \citet{degrauwe2011} and \citet{branch2009} study related heterogeneous-expectations models.
+
+\citet{gabaix2020} shows that cognitive discounting relaxes the Taylor principle. In his model the attenuation is a fixed parameter of the agents. In ours it is the state $\theta_t$, which policy affects. The literature on adaptive learning with endogenous gains \citep{carvalho2023, gati2023} also makes anchoring depend on forecast errors; there agents revise the coefficients of one forecasting model, here they change models. \citet{benigno2023baaack} change the textbook model in a different place, the slope of the Phillips curve when the labour market is tight. Section 4 puts their modification and ours in the same model and on the same shocks. The two do different jobs: theirs raises the peak of a demand-driven surge, ours lengthens the way down.
+
+\gap{The description of \citet{hommes2019} is based on their abstract and on a machine reading of the article, and the statement about \citet{gabaix2020} on the working paper. Both have to be checked against the published texts, as do the one-line descriptions of the other papers in this section and the eight entries in \texttt{references\_new.bib} against the journals.}
+
+\section{The model}
+\label{sec:model}
+
+\subsection{The textbook block}
+
+Inflation $\pi_t$, the output gap $y_t$ and the nominal interest rate $i_t$ satisfy
+\begin{align}
+\pi_t &= (1-\beta)\pi^* + \beta\, \bar{\E}_t \pi_{t+1} + \kappa y_t + u_t, \label{eq:pc}\\
+y_t &= \E_t y_{t+1} - \sigma\left(i_t - \bar{\E}_t \pi_{t+1} - r^n_t\right), \label{eq:is}\\
+i_t &= \bar r + \pi^* + \phi_\pi(\pi_t-\pi^*) + \phi_y y_t, \label{eq:tr}
+\end{align}
+where $\pi^*$ is the inflation target, $u_t$ a cost-push shock, $r^n_t$ the natural rate with mean $\bar r$, and $\sigma$ the elasticity of intertemporal substitution. The constant in \eqref{eq:pc} makes $\pi^*$ the steady state. The operator $\bar{\E}_t$ is the average inflation forecast in the economy, defined below. Expectations of output are rational for everyone. This is a restriction we impose on purpose: with one behavioural channel, every departure from the textbook model can be attributed to it.
+
+\subsection{Forecasting with the cheapest rule that works}
+
+A fraction $1-\lambda$ of agents are boundedly rational. Each of them forecasts next quarter's inflation with one of two rules,
+\[
+\text{target rule: } \pi^*, \qquad\qquad \text{last-inflation rule: } \pi_{t-1}.
+\]
+The target rule requires remembering one number that the central bank announces and does not change. The last-inflation rule requires following a series. In the language of rational inattention \citep{sims2003implications, mackowiak2009optimal}, the second rule uses more information capacity than the first, and an agent adopts it only if it reduces forecast errors by more than that capacity is worth.
+
+Agents judge the rules by their squared errors over the last $k$ quarters,
+\begin{equation}
+L^{T}_t = \sum_{s=t-k+1}^{t} (\pi_s-\pi^*)^2, \qquad L^{L}_t = \sum_{s=t-k+1}^{t} (\pi_s-\pi_{s-1})^2 . \label{eq:loss}
+\end{equation}
+An agent who reconsiders in quarter $t$ keeps or adopts the target rule unless it has done worse than the last-inflation rule by more than $\varepsilon$, the attention cost. Costs differ a little across agents, so the choice is smooth in the aggregate: the probability of choosing the target rule is
+\begin{equation}
+p_t = \frac{1}{1+\exp\left[\gamma\left(L^{T}_t - L^{L}_t - \varepsilon\right)\right]} . \label{eq:logit}
+\end{equation}
+As $\gamma\to\infty$ every agent who reconsiders picks the same rule, the target if $L^T_t \le L^L_t+\varepsilon$ and last inflation otherwise. We use this limit for the closed-form results and the smooth version for the simulations.\footnote{The limit is less innocent numerically than it looks. With all reconsidering agents jumping at once, the rational agents' problem has no perfect-foresight solution in a sizeable share of the policy experiments: the path that is consistent with a switch in a given quarter does not produce the switch, and the path without it does. The smooth version always has one.}
+
+Only a fraction $\eta$ of the boundedly rational agents reconsider each quarter, as in models of sticky information \citep{mankiw2002sticky}. The share on the target rule therefore follows
+\begin{equation}
+\theta_t = (1-\eta)\,\theta_{t-1} + \eta\, p_t . \label{eq:theta}
+\end{equation}
+Expectations in quarter $t$ are formed with what is known at its start, $\theta_{t-1}$ and $\pi_{t-1}$, so the average forecast of this group is $\theta_{t-1}\pi^* + (1-\theta_{t-1})\pi_{t-1}$.
+
+Two features of \eqref{eq:logit} deserve a comment. The attention cost $\varepsilon$ is what allows credibility to be rebuilt. If inflation is brought back to target, the two rules make the same forecast and the same error, and without a cost difference nothing would pull agents back to the target rule. With it, the tie goes to the cheaper rule. The window $k$ keeps a single bad quarter from deciding the comparison.
+
+We call $\theta_t$ credibility. It is not a belief about the central bank's intentions. It is the share of agents for whom the target is still the best cheap forecast, given what inflation has done recently.
+
+\subsection{Rational agents and the hybrid Phillips curve}
+
+The remaining fraction $\lambda$ of agents have rational expectations. They know the model, including \eqref{eq:loss} to \eqref{eq:theta}, and they forecast inflation taking into account how credibility will move. The average forecast is
+\begin{equation}
+\bar{\E}_t \pi_{t+1} = \lambda\, \E_t \pi_{t+1} + (1-\lambda)\left[\theta_{t-1}\pi^* + (1-\theta_{t-1})\pi_{t-1}\right]. \label{eq:avg}
+\end{equation}
+Substituting in \eqref{eq:pc} and writing $\pit_t=\pi_t-\pi^*$,
+\begin{equation}
+\pit_t = \beta\lambda\, \E_t \pit_{t+1} + \beta(1-\lambda)(1-\theta_{t-1})\, \pit_{t-1} + \kappa y_t + u_t . \label{eq:hybrid}
+\end{equation}
+This is the hybrid Phillips curve of \citet{gali1999} with a backward-looking weight that moves. At $\lambda=1$ the model is the textbook one. At $\theta_{t-1}=1$ the lag disappears and inflation is less persistent than in the textbook model, because most agents expect the target whatever the shock. At $\theta_{t-1}=0$ the weight on past inflation is at its maximum, $\beta(1-\lambda)$.
+
+\subsection{Solution and parameters}
+
+Shocks arrive as surprises and are known to follow first-order autoregressions afterwards. Given the state in the quarter of a shock, rational agents compute the perfect-foresight path of inflation, output and credibility, which is a fixed point because credibility depends on the path and the path on credibility. One algorithm, described in the appendix, solves every exercise in the paper; at $\lambda=1$ it reproduces the closed-form solution of the textbook model.
+
+\gap{Appendix on the solution method to be written from \texttt{code/models/solver.py}.}
+
+Table \ref{tab:cal} lists the parameters. The textbook block is standard. Of the four behavioural parameters, $\varepsilon$ is set so that a rule is forgiven a miss of one point of annualized inflation, $k$ to three quarters, $\eta$ so that a tenth of agents reconsider each quarter, and $\lambda$ to about a third. Nothing is estimated. All inflation rates in the text are annualized.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters}
+\label{tab:cal}
+\begin{tabular}{llc}
+\toprule
+ & & Value \\
+\midrule
+$\beta$ & Discount factor & 0.99 \\
+$\sigma$ & Elasticity of intertemporal substitution & 1 \\
+$\kappa$ & Slope of the Phillips curve & 0.024 \\
+$\phi_\pi,\ \phi_y$ & Policy rule & 1.5,\ 0.125 \\
+$\pi^*$ & Inflation target, percent a year & 2 \\
+\midrule
+$\lambda$ & Share of rational agents & 0.35 \\
+$\eta$ & Share reconsidering each quarter & 0.10 \\
+$k$ & Quarters of forecast errors compared & 3 \\
+$\varepsilon$ & Attention cost, squared points of annual inflation & 1 \\
+$\gamma\varepsilon$ & Sharpness of the choice & 2.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\gap{Sources for the textbook parameters and the argument for each behavioural value to be rewritten. The thesis version motivates $\varepsilon$ with magnitudes from the rational-inattention literature; that argument was stated in annual units and still applies to the value used here, but its figures have not been re-derived.}
+
+\section{Credibility as a state}
+\label{sec:state}
+
+This section collects what the switching rule implies before any episode is considered. The first two results concern the behaviour of $\theta_t$ alone and hold for any model in which it is embedded. The third and fourth use the full model.
+
+\subsection{The anchored band}
+
+\begin{result}[Band]
+\label{res:band}
+Let $\gamma\to\infty$ and let inflation be constant at $\pi^*+d$. The target rule keeps every agent who reconsiders if and only if $|d|\le\sqrt{\varepsilon/k}$.
+\end{result}
+
+With constant inflation the last-inflation rule makes no error and the target rule errs by $d$ every quarter, so $L^T_t-L^L_t = k d^2$. In the calibration the band is $\pm$\N{band} points. A central bank that keeps inflation inside it retains full credibility for ever, even if inflation never equals the target. Outside it, the target rule loses.
+
+At rest the share on the target is not one. With $L^T=L^L$, \eqref{eq:logit} gives $p=1/(1+e^{-\gamma\varepsilon})$, which is \N{thetarest} in the calibration: a few agents are always following inflation.
+
+\subsection{Time away from the target}
+
+\begin{result}[Decay]
+\label{res:decay}
+Let $\gamma\to\infty$ and let every agent be on the target rule, $\theta_0=1$. If inflation moves to a level more than $\sqrt{\varepsilon}$ away from the target and stays there, the share on the target rule after $T$ quarters is $\theta_T=(1-\eta)^{T-1}$.
+\end{result}
+
+In the quarter of the move both rules make the same error, so the tie goes to the target and nothing happens. From the next quarter on, the last-inflation rule is exact and the target rule is not. The difference in losses is at least $d^2>\varepsilon$, so $p_t=0$ and \eqref{eq:theta} gives geometric decay. The half-life is $\ln 2/(-\ln(1-\eta))$, or \N{halflife} quarters. For a move that ends between the edge of the band and $\sqrt{\varepsilon}$ the decay is the same and starts up to two quarters later. With the smooth choice \eqref{eq:logit} the result holds from the resting share, up to terms that vanish with $\gamma$. Beyond the threshold nothing depends on how far from the target inflation is, or on which side. What erodes credibility is time.
+
+To see what this means for the economy we take a history as given and ask what the model implies from then on. Inflation has been at 10 percent, or at zero, for $T$ quarters. No further shock occurs and policy follows \eqref{eq:tr}. We do not model how inflation came to be there. Table \ref{tab:away} reports the share still on the target, the number of quarters until inflation is back within half a point of the target for good, and the cumulative output gap along the way.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{After $T$ quarters away from the target}
+\label{tab:away}
+\begin{tabular}{rccccccc}
+\toprule
+ & & \multicolumn{2}{c}{From 10 percent} & \multicolumn{2}{c}{From zero} & \multicolumn{2}{c}{Textbook model} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+$T$ & Share on target & Quarters & Output lost & Quarters & Output gained & Quarters & Output \\
+\midrule
+\input{tab_time_away}
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Quarters: until inflation stays within half a point of the target. Output: cumulative output gap on the way back, percent of annual output. The textbook model is the same model with $\lambda=1$; its entries are the same for both starting points.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+In the textbook model the history is irrelevant. Inflation is at target in the first quarter and no output is lost. With the friction, the cost of returning from 10 percent is negligible after one quarter and \N{cost4} percent of annual output after a year. It is \N{cost8} after two years, \N{cost12} after three and \N{cost20} after five, and it levels off near \N{cost80} once almost nobody is left on the target rule. The cost is convex in the time away for about five years and bounded afterwards.
+
+The right-hand columns show the mirror image. After ten years at zero inflation, with policy free to cut the interest rate and no shock holding inflation down, inflation stays more than half a point below target for \N{backlo40} quarters, and returning requires output above potential. No lower bound on the interest rate is involved: at zero inflation the rule \eqref{eq:tr} prescribes a positive rate. Inflation is sticky below the target for the same reason that it is sticky above it. The public has stopped using the target to forecast.
+
+\subsection{The cost of disinflation by credibility}
+
+Table \ref{tab:cost} holds the share on the target fixed and reports what it costs to remove inflation. The first row is the anchored economy, the last the economy without credibility.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{Disinflation with the share on the target held fixed}
+\label{tab:cost}
+\begin{tabular}{cccc}
+\toprule
+Share on target & Output cost per point & Persistence & Half-life, quarters \\
+\midrule
+\input{tab_cost}
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Output cost: cumulative output gap, percent of annual output, per point of initial inflation above target. Persistence: ratio of the inflation gap in successive quarters along the path.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+The cost per point rises from \N{costanchored} to \N{costgone}, and most of the increase comes in the last twenty points of credibility. Persistence, which a fixed-weight hybrid model would treat as a parameter, moves from \N{persistanchored} to \N{persistgone}. This is the sense in which inflation is easy to control at some times and hard at others: the same economy, with the same Phillips curve and the same policy rule, is in a different row of the table.
+
+\subsection{What policy has to do}
+
+The textbook model requires the interest rate to respond more than one for one to inflation. With credibility as a state the requirement depends on it.
+
+\begin{proposition}[Taylor principle with credibility]
+\label{prop:taylor}
+Hold the share on the target rule fixed at $\theta\in[0,1]$, let $\lambda\in[0,1]$ and $\phi_\pi,\phi_y\ge 0$, and define
+\[
+B \equiv \lambda + (1-\lambda)(1-\theta) = 1-(1-\lambda)\theta .
+\]
+The model \eqref{eq:pc} to \eqref{eq:tr} with average expectations \eqref{eq:avg} has a unique bounded solution if
+\begin{equation}
+\phi_\pi + \frac{1-\beta B}{\kappa}\,\phi_y > B , \label{eq:tp}
+\end{equation}
+and has either none or infinitely many if the inequality is reversed.
+\end{proposition}
+
+The proof is in Appendix \ref{app:proof}. The number $B$ has a simple reading. Suppose inflation were permanently one point higher. Rational agents would expect one point more, agents on the last-inflation rule would too, and agents on the target rule would expect no change. $B$ is the resulting change in the average forecast. The condition says that the interest rate must respond to inflation by more than expectations do, after the usual allowance for the response to output.
+
+At $\theta=0$, or at $\lambda=1$, $B=1$ and \eqref{eq:tp} is the Taylor principle as stated by \citet{bullard2002} and \citet{woodford2003}. As $\theta$ rises the bar falls. In the calibration the smallest stabilizing $\phi_\pi$ is \N{frontier0} with no credibility, \N{frontier10} with a tenth of the boundedly rational agents on the target, and \N{frontier20} with a fifth. Setting $\phi_\pi=0$ in \eqref{eq:tp} gives the level of credibility above which any rule in the class is stable,
+\[
+\theta^* = \frac{1-B^*}{1-\lambda}, \qquad B^* = \frac{\phi_y/\kappa}{1+\beta\phi_y/\kappa},
+\]
+which is \N{thetastar} here. We checked the proposition numerically in \N{gridcells} combinations of $\lambda$ and $\theta$ at the calibration and in \N{draws} random draws of all parameters, with \N{drawswrong} disagreements between \eqref{eq:tp} and the count of unstable roots.
+
+Three remarks place the result. It is a statement about a fixed $\theta$, and credibility is not fixed. A central bank that relies on a weak rule because credibility is high is safe only while inflation stays in the band; a shock that takes inflation out of it for long lowers $\theta$, raises $B$, and can leave the same rule on the wrong side of \eqref{eq:tp}. Read with Result \ref{res:decay}, the proposition is less a licence than a warning about how the requirement tightens with time away. Second, rational agents work against the central bank here. For a given $\theta$, a larger $\lambda$ raises $B$, because rational agents pass a persistent rise in inflation into expectations in full. Third, the result has precedents. \citet{gabaix2020} obtains a relaxed Taylor principle from cognitive discounting, with a fixed attenuation in the place of our state. \citet{hommes2019} obtain stability conditions for their switching model that are weaker than the rational-expectations conditions when part of the population trusts the target. Condition \eqref{eq:tp} adds a closed form in the share itself and in the fraction of rational agents.
+
+\gap{The third remark needs the exact statements of both papers. If \citet{hommes2019} already give their condition as a function of the share, the last sentence has to be weakened to the role of rational agents.}
+
+\section*{Sections still to be written}
+
+\begin{enumerate}
+\item[4.] \textbf{Familiar episodes against the textbook model.} Shocks of different persistence; oil shocks at high and low credibility; the Great Moderation; the missing disinflation as a fall in demand; the surge of 2021 and its last mile, with the kinked Phillips curve of \citet{benigno2023baaack} in the same model; lags; the estimated Phillips curve by credibility.
+\item[5.] \textbf{Policy.} The response to inflation by level of credibility; shock therapy against gradualism; looking through small supply shocks. These hold with the weight on output in the loss function set relative to annualized inflation, and reverse with the weight used in the thesis version, which will be reported.
+\item[6.] \textbf{Other gears.} A third rule that extrapolates the trend: inertial inflation, the point after which a coefficient of 1.5 no longer works, and stabilization by a change of unit of account. Longer memory: the length of a scar in closed form. A rule based on own experience: inflation below target after a long stay near zero.
+\item[7.] \textbf{Evidence.} Persistence of U.S. inflation by regime; household expectations out of sample; what the model does not fit (professional forecasts, the distribution of household answers).
+\item[8.] \textbf{Conclusion.}
+\end{enumerate}
+
+\appendix
+\section{Proof of Proposition \ref{prop:taylor}}
+\label{app:proof}
+
+Write $b=(1-\lambda)(1-\theta)$, so that $B=\lambda+b$, and drop shocks and constants. From \eqref{eq:avg}, $\bar\E_t\pit_{t+1}=\lambda\E_t\pit_{t+1}+b\,\pit_{t-1}$. The Phillips curve \eqref{eq:pc} gives $\bar\E_t\pit_{t+1}=(\pit_t-\kappa y_t)/\beta$, and substituting this and \eqref{eq:tr} in \eqref{eq:is},
+\begin{align}
+\beta\lambda\,\E_t\pit_{t+1} &= \pit_t-\kappa y_t-\beta b\,\pit_{t-1}, \label{eq:a1}\\
+\E_t y_{t+1} &= a\,y_t+\sigma\left(\phi_\pi-\tfrac{1}{\beta}\right)\pit_t, \qquad a\equiv 1+\sigma\phi_y+\tfrac{\sigma\kappa}{\beta}. \label{eq:a2}
+\end{align}
+
+\paragraph{Main case: $\lambda>0$ and $b>0$.} The system has one predetermined variable, $\pit_{t-1}$, and two that are not, so by \citet{blanchard1980} it has a unique bounded solution if and only if exactly one root of its characteristic polynomial lies inside the unit circle. If more do, there are infinitely many bounded solutions; if none does, there is none. From \eqref{eq:a1} and \eqref{eq:a2} the polynomial is $(\beta\lambda z^2-z+\beta b)(z-a)+\kappa\sigma(\phi_\pi-1/\beta)z$. Dividing by $\beta\lambda$ and writing
+\[
+t\equiv\frac{1}{\beta\lambda},\qquad u\equiv\frac{b}{\lambda},\qquad m\equiv 1+\sigma\phi_y+\sigma\kappa\phi_\pi ,
+\]
+it becomes $z^3+A_2z^2+A_1z+A_0$ with
+\[
+A_2=-(a+t),\qquad A_1=mt+u,\qquad A_0=-au .
+\]
+Two sums of coefficients are needed. First,
+\begin{equation}
+\beta\lambda\,(1+A_2+A_1+A_0)=(m-1)-\beta B(a-1)=\sigma\left[\kappa(\phi_\pi-B)+(1-\beta B)\phi_y\right], \label{eq:p1}
+\end{equation}
+so $1+A_2+A_1+A_0>0$ is condition \eqref{eq:tp}. Second, $-1+A_2-A_1+A_0=-1-a-t-mt-u-au<0$ for all admissible parameters.
+
+Proposition C.2 of \citet{woodford2003} states that a cubic has one root inside the unit circle and two outside if and only if one of three cases holds: (I) $1+A_2+A_1+A_0<0$ and $-1+A_2-A_1+A_0>0$; (II) $1+A_2+A_1+A_0>0$, $-1+A_2-A_1+A_0<0$ and $S\equiv A_0^2-A_0A_2+A_1-1>0$; (III) the first two inequalities of (II), $S<0$ and $|A_2|>3$.
+
+\emph{Necessity.} Case (I) is excluded by the second sum. Cases (II) and (III) require $1+A_2+A_1+A_0>0$, which is \eqref{eq:tp}. If the inequality in \eqref{eq:tp} is reversed, none of the three cases holds, so the number of roots inside the unit circle is not one, and the solution is not unique or does not exist.
+
+\emph{Sufficiency.} Let \eqref{eq:tp} hold. If $|A_2|>3$, case (II) or case (III) applies according to the sign of $S$.\footnote{On the set $S=0$ two roots are reciprocals of each other. With $|A_2|>3$ they are real, one inside and one outside the unit circle, and the count is unchanged.} It remains to show that $S>0$ whenever $|A_2|=a+t\le 3$. Using the definitions,
+\[
+S=a^2u^2-au(a+t)+mt+u-1 .
+\]
+By \eqref{eq:p1}, condition \eqref{eq:tp} is $m>1+\beta B(a-1)$, and $\beta Bt=B/\lambda=1+u$, so $mt>t+(1+u)(a-1)$ and
+\[
+S> R\equiv -a^2u(1-u)+t(1-au)+(1+u)(a-1)+u-1 .
+\]
+Since $b\le 1-\lambda$, $u\le 1/\lambda-1=\beta t-1\le t-1$. With $a\ge 1$ and $a+t\le3$ this gives $t\le 2$, $u\le 1$ and $au\le(3-t)(t-1)\le 1$. Hence $R$ is nondecreasing in $t$, and $t\ge 1+u$, so
+\[
+R\ \ge\ R\big|_{t=1+u}=(1-u)\left[-a^2u+a(1+u)-1\right]=(1-u)(a-1)(1-au)\ \ge\ 0 .
+\]
+Therefore $S>0$ and case (II) applies.
+
+\paragraph{Boundary cases.} If $\lambda=0$, inflation is given by \eqref{eq:a1} without the expectation and the system has one predetermined and one free variable. Its characteristic polynomial is $q(z)=z^2-(m+\beta b)z+a\beta b$, with $q(-1)>0$, a positive product and a positive sum of roots, and $q(1)=-\sigma[\kappa(\phi_\pi-b)+(1-\beta b)\phi_y]$. Exactly one root is inside the unit circle if and only if $q(1)<0$, which is \eqref{eq:tp} with $B=b$. If $b=0$ (that is, $\theta=1$ or $\lambda=1$), the lag drops out, both variables are free, and the polynomial is $z^2-(a+t)z+mt$. Both roots are outside the unit circle if and only if $1-(a+t)+mt>0$, which is \eqref{eq:tp} with $B=\lambda$; the other two conditions for a quadratic hold because $mt>1$ and all coefficients alternate in sign. \qed
+
+\gap{The statement of Woodford's Proposition C.2 is from memory and was confirmed on 200,000 random cubics; the page reference and exact wording have to be taken from the book. The case $b=0$ should be written out in the same detail as the main case.}
+
+\bibliographystyle{../ecta}
+\bibliography{../references,references_new}
+
+\end{document}

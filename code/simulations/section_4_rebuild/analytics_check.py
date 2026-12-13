@@ -87,3 +87,29 @@ print("3. smallest stabilizing response to inflation, formula against the Blanch
 print(df[df.rational_share == 0.35].to_string(index=False))
 print(f"   largest gap over {len(df)} cells: {worst:.4f}")
 print(f"   any rule is stable once the share on target exceeds {(1 - Bs) / (1 - P['lambda_fire']):.3f} (baseline rational share)")
+
+# 4. the same condition on random parameter draws (all structural and policy
+#    parameters drawn at once; fixed seed)
+import numpy as np                                   # noqa: E402
+rng = np.random.default_rng(0)
+n_draws = n_checked = n_wrong = 0
+for _ in range(40000):
+    Q = dict(beta=rng.uniform(0.95, 0.999), kappa=10 ** rng.uniform(-2.5, -0.3),
+             sigma=rng.uniform(0.2, 5.0), phi_y=rng.uniform(0.0, 1.0))
+    lam, th, phi = rng.uniform(0.01, 0.99), rng.uniform(0, 1), rng.uniform(0.0, 3.0)
+    B = 1 - (1 - lam) * th
+    margin = phi + (1 - Q['beta'] * B) * Q['phi_y'] / Q['kappa'] - B
+    n_draws += 1
+    if abs(margin) < 1e-3:          # too close to the frontier to classify numerically
+        continue
+    n_checked += 1
+    stable = classify(Q, (th, 1 - th, 0.0), phi, phi_y=Q['phi_y'], lam=lam) == 'stable'
+    n_wrong += int(stable != (margin > 0))
+pd.DataFrame([dict(draws=n_draws, checked=n_checked, disagreements=n_wrong,
+                   grid_cells=len(df), grid_largest_gap=round(worst, 4),
+                   band_points=round(400 * band, 2),
+                   half_life=round(math.log(2) / -math.log(1 - ETA), 1),
+                   share_at_rest=round(th0, 3),
+                   theta_star=round((1 - Bs) / (1 - P['lambda_fire']), 3))]
+             ).to_csv(out / 'analytics_summary.csv', index=False)
+print(f"4. random draws: {n_checked} of {n_draws} classified, {n_wrong} disagreements with the formula")
