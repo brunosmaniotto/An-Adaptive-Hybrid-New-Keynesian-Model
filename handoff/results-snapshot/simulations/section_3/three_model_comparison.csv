@@ -1,0 +1,17 @@
+case,phi_pi,model,peak,quarters_to_below_3,quarters_to_below_2_5,lowest_share_on_target,converged
+demand and supply,1.1,standard,12.3,14,18,,True
+demand and supply,1.1,standard + kinked curve,12.3,14,18,,True
+demand and supply,1.1,rule switching,5.8,21,27,0.05,True
+demand and supply,1.1,rule switching + kinked curve,6.3,23,30,0.04,True
+demand only,1.1,standard,4.9,5,8,,True
+demand only,1.1,standard + kinked curve,14.2,7,9,,True
+demand only,1.1,rule switching,2.9,0,5,0.62,True
+demand only,1.1,rule switching + kinked curve,7.4,8,10,0.29,True
+supply only,1.1,standard,11.6,13,17,,True
+supply only,1.1,standard + kinked curve,11.6,13,17,,True
+supply only,1.1,rule switching,5.2,18,25,0.07,True
+supply only,1.1,rule switching + kinked curve,5.2,18,25,0.07,True
+"demand and supply, faster policy",1.5,standard,10.8,13,17,,True
+"demand and supply, faster policy",1.5,standard + kinked curve,10.8,13,17,,True
+"demand and supply, faster policy",1.5,rule switching,5.4,16,22,0.08,True
+"demand and supply, faster policy",1.5,rule switching + kinked curve,5.8,17,23,0.07,True

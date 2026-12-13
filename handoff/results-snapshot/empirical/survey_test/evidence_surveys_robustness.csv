@@ -1,0 +1,5 @@
+sample,survey,settings,beats_fixed_weight,beats_constant_gain
+long,households,54,54,54
+long,professionals,54,54,0
+recent,households,54,39,9
+recent,professionals,54,27,38

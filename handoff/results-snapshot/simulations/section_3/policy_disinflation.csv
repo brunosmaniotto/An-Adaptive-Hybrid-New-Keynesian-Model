@@ -1,0 +1,11 @@
+policy,shares,quarters_back,output_lost,trough,quarters_to_half_share,loss,loss_alt
+baseline rule (1.5),free,19,4.72,-2.85,26.0,182.0,296.0
+baseline rule (1.5),frozen,18,4.7,-2.8,,175.0,282.0
+gradual (1.5 to 3.5 over five years),free,12,5.64,-3.76,20.0,134.0,337.0
+gradual (1.5 to 3.5 over five years),frozen,12,5.7,-3.72,,132.0,327.0
+large (3.5),free,9,6.91,-8.15,16.0,100.0,608.0
+large (3.5),frozen,9,7.04,-8.11,,99.0,600.0
+"large for two years, then baseline",free,11,6.69,-8.15,18.0,101.0,605.0
+"large for two years, then baseline",frozen,10,6.89,-8.11,,101.0,597.0
+very large (5),free,7,7.56,-10.63,15.0,98.0,842.0
+very large (5),frozen,7,7.69,-10.59,,97.0,835.0

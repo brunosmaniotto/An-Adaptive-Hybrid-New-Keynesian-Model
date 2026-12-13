@@ -1,0 +1,11 @@
+0.0 0.5 True 512 1.0e-10 theta_min 0.787
+phi=0.0 size=0.55 conv=True it=552 res=9.8e-11 theta_min=0.723 peak=2.86 pi40=2.00 pi_end=2.000
+phi=0.0 size=0.60 conv=True it=652 res=9.9e-11 theta_min=0.633 peak=2.94 pi40=2.00 pi_end=2.000
+phi=0.0 size=0.65 conv=True it=796 res=9.9e-11 theta_min=0.525 peak=3.04 pi40=2.00 pi_end=2.000
+phi=0.0 size=0.70 conv=True it=1065 res=9.8e-11 theta_min=0.405 peak=3.14 pi40=2.00 pi_end=2.000
+phi=0.0 size=0.75 conv=False it=20000 res=3.0e-01 theta_min=0.112 peak=6.53 pi40=2.00 pi_end=2.000
+0.5 1.0 True 1217 9.9e-11 theta_min 0.209
+phi=0.5 size=1.05 conv=True it=1817 res=1.0e-10 theta_min=0.165 peak=3.58 pi40=2.00 pi_end=2.000
+phi=0.5 size=1.10 conv=False it=20000 res=3.0e-02 theta_min=0.128 peak=3.66 pi40=2.00 pi_end=2.000
+0.9 2.75 True 3047 1.0e-10 theta_min 0.021
+phi=0.9 size=2.80 conv=False it=20000 res=1.1e-02 theta_min=0.015 peak=5.87 pi40=2.97 pi_end=2.000

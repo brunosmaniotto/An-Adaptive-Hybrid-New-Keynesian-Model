@@ -1,0 +1,6 @@
+policy,share_when_shock_arrives,extra_loss,extra_loss_alt,peak_after_shock,quarters_above_3
+baseline rule (1.5),0.11,685.0,1899.0,9.28,28
+gradual (1.5 to 3.5 over five years),0.49,131.0,1514.0,4.34,11
+large (3.5),0.62,111.0,1288.0,4.17,10
+"large for two years, then baseline",0.57,109.0,377.0,5.16,18
+very large (5),0.67,128.0,1748.0,3.78,7

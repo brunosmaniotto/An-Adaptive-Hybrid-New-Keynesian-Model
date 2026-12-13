@@ -1,0 +1,33 @@
+strategy,phi_pi,transition_q,lam,eta,cb0,tf0,map_at_start,stable,peak_pi_q,min_y,cum_y_40q,quarters_to_target,resid
+orthodox,1.5,0,0.35,0.1,0.05,0.8,explosive,False,,,,,0.1185
+orthodox,2.0,0,0.35,0.1,0.05,0.8,explosive,False,,,,,0.0854
+orthodox,2.5,0,0.35,0.1,0.05,0.8,stable,False,,,,,0.0587
+orthodox,3.0,0,0.35,0.1,0.05,0.8,stable,True,11.5,-27.2,-44.2,24.0,0.0
+orthodox,3.5,0,0.35,0.1,0.05,0.8,stable,True,10.0,-32.6,-96.5,18.0,0.0303
+orthodox,5.0,0,0.35,0.1,0.05,0.8,stable,True,9.3,-38.3,-78.6,17.0,0.0
+freeze,1.5,0,0.35,0.1,0.05,0.8,explosive,False,,,,,0.1124
+reset,1.5,1,0.35,0.1,0.14,0.72,stable,False,,,,,0.1073
+reset,1.5,2,0.35,0.1,0.22,0.65,stable,False,,,,,0.152
+reset,1.5,3,0.35,0.1,0.29,0.58,stable,True,6.6,-4.9,-14.3,13.0,0.0
+reset,1.5,4,0.35,0.1,0.35,0.53,stable,True,5.8,-4.5,-12.9,12.0,0.0
+reset,1.5,6,0.35,0.1,0.46,0.43,stable,True,4.8,-3.8,-13.2,9.0,0.0
+reset,1.5,8,0.35,0.1,0.54,0.35,stable,True,4.2,-3.5,-12.7,9.0,0.0
+freeze,0.8,0,0.35,0.1,0.05,0.8,explosive,False,,,,,0.1583
+reset,0.8,2,0.35,0.1,0.22,0.65,stable,False,,,,,0.1815
+reset,0.8,4,0.35,0.1,0.35,0.53,stable,True,6.0,-1.0,-4.4,12.0,0.0
+orthodox [BL-dominant],1.5,0,0.35,0.1,0.05,0.15,stable,False,,,,,0.1038
+orthodox [BL-dominant],3.5,0,0.35,0.1,0.05,0.15,stable,True,9.4,-42.6,-167.6,12.0,0.0
+reset [BL-dominant],1.5,2,0.35,0.1,0.22,0.12,stable,True,6.3,-5.8,-20.2,11.0,0.0
+reset [BL-dominant],1.5,4,0.35,0.1,0.35,0.1,stable,True,5.2,-4.6,-17.2,9.0,0.0
+orthodox [lambda=0],1.5,0,0.0,0.1,0.05,0.8,stable,True,16.9,-30.8,-144.0,31.0,0.0
+orthodox [lambda=0],3.5,0,0.0,0.1,0.05,0.8,stable,True,10.4,-63.3,-345.9,17.0,0.0
+reset [lambda=0],1.5,2,0.0,0.1,0.22,0.65,stable,True,8.6,-9.3,-16.0,19.0,0.0
+reset [lambda=0],1.5,4,0.0,0.1,0.35,0.53,stable,True,6.7,-6.2,-12.4,15.0,0.0
+orthodox [lambda=0.2],1.5,0,0.2,0.1,0.05,0.8,stable,False,,,,,0.0
+orthodox [lambda=0.2],3.5,0,0.2,0.1,0.05,0.8,stable,True,10.4,-51.3,-223.2,16.0,0.0
+reset [lambda=0.2],1.5,2,0.2,0.1,0.22,0.65,stable,True,9.8,-7.0,-13.5,30.0,0.0
+reset [lambda=0.2],1.5,4,0.2,0.1,0.35,0.53,stable,True,6.9,-4.9,-15.2,19.0,0.0
+orthodox [eta=0.25],1.5,0,0.35,0.25,0.05,0.8,explosive,False,,,,,0.6451
+orthodox [eta=0.25],3.5,0,0.35,0.25,0.05,0.8,stable,True,10.0,-39.5,-124.6,18.0,0.0615
+reset [eta=0.25],1.5,2,0.35,0.25,0.43,0.45,stable,False,,,,,0.1582
+reset [eta=0.25],1.5,4,0.35,0.25,0.64,0.26,stable,True,4.8,-4.9,-17.2,8.0,0.0

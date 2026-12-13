@@ -1,0 +1,16 @@
+case,guess,converged,max_gap_points
+demand rise,0.0,True,1.5884515924824427e-11
+demand rise,0.5,True,1.4038076256994714e-11
+demand rise,1.0,True,2.163547119238274e-12
+demand fall,0.0,True,1.5885383286562416e-11
+demand fall,0.5,True,1.4038076256994714e-11
+demand fall,1.0,True,2.1626797575002854e-12
+cost-push,0.0,True,8.574391197058162e-12
+cost-push,0.5,True,2.2766510898719616e-12
+cost-push,1.0,True,7.781969513231957e-13
+"cost-push, share 0.2",0.0,True,1.1465828286816304e-11
+"cost-push, share 0.2",0.5,True,9.627368346976084e-12
+"cost-push, share 0.2",1.0,True,1.5092094240998222e-12
+"demand rise, share 0.2",0.0,True,1.3134285326010797e-11
+"demand rise, share 0.2",0.5,True,1.5720064139301826e-12
+"demand rise, share 0.2",1.0,True,1.2455314557513475e-12

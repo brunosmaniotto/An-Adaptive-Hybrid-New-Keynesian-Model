@@ -1,0 +1,16 @@
+phi_pi=0.0: second steady state at +/-0.700 points (share 0.237)
+   eta=0.05: 0.35:back in 1 | 0.56:back in 2 | 0.63:back in 3 | 0.665:back in 4 | 0.686:back in 4 | 0.713:back in 5 | 0.734:back in 6 | 0.769:back in 8 | 1.049:no path
+   eta=0.1: 0.35:back in 1 | 0.56:back in 2 | 0.63:back in 3 | 0.665:back in 4 | 0.686:back in 4 | 0.713:back in 5 | 0.734:back in 5 | 0.769:back in 7 | 1.049:no path
+   eta=0.2: 0.35:back in 1 | 0.56:back in 2 | 0.63:back in 3 | 0.665:back in 3 | 0.686:back in 4 | 0.713:back in 4 | 0.734:back in 4 | 0.769:back in 5 | 1.049:no path
+phi_pi=0.5: second steady state at +/-0.781 points (share 0.112)
+   eta=0.05: 0.39:back in 1 | 0.625:back in 3 | 0.703:back in 5 | 0.742:back in 6 | 0.765:back in 7 | 0.796:back in 8 | 0.82:back in 10 | 0.859:no path | 1.171:no path
+   eta=0.1: 0.39:back in 1 | 0.625:back in 3 | 0.703:back in 4 | 0.742:back in 5 | 0.765:back in 6 | 0.796:back in 7 | 0.82:back in 8 | 0.859:no path | 1.171:no path
+   eta=0.2: 0.39:back in 1 | 0.625:back in 3 | 0.703:back in 4 | 0.742:back in 4 | 0.765:back in 5 | 0.796:back in 6 | 0.82:back in 6 | 0.859:back in 8 | 1.171:no path
+phi_pi=0.9: second steady state at +/-0.960 points (share 0.012)
+   eta=0.05: 0.48:back in 2 | 0.768:back in 6 | 0.864:back in 10 | 0.912:back in 12 | 0.941:back in 15 | 0.979:no path | 1.008:no path | 1.056:no path | 1.44:no path
+   eta=0.1: 0.48:back in 2 | 0.768:back in 5 | 0.864:back in 8 | 0.912:back in 10 | 0.941:back in 12 | 0.979:back in 15 | 1.008:no path | 1.056:no path | 1.44:no path
+   eta=0.2: 0.48:back in 2 | 0.768:back in 5 | 0.864:back in 7 | 0.912:back in 8 | 0.941:back in 9 | 0.979:back in 11 | 1.008:no path | 1.056:no path | 1.44:no path
+phi_pi=1.5: no second steady state
+   eta=0.05: 0.5:back in 2 | 1.0:back in 10 | 3.0:back in 18 | 8.0:back in 25
+   eta=0.1: 0.5:back in 2 | 1.0:back in 9 | 3.0:back in 17 | 8.0:back in 24
+   eta=0.2: 0.5:back in 2 | 1.0:back in 8 | 3.0:back in 16 | 8.0:back in 23

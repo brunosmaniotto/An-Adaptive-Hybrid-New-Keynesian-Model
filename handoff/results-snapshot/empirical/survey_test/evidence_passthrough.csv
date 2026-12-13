@@ -1,0 +1,7 @@
+sample,state,quarters,slope,t,before_1986
+all,high,67,0.28,4.0,0
+all,middle,55,0.32,6.6,0
+all,low,74,0.65,9.9,32
+post,high,67,0.28,4.0,0
+post,middle,54,0.32,6.5,0
+post,low,19,0.3,19.0,0

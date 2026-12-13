@@ -1,0 +1,20 @@
+Textbook model (lambda = 1), passive rules: criterion of Table 4
+  phi=0.0 size=2.0: survives=True peak=25.72 end=2.00
+  phi=0.0 size=12.0: survives=True peak=144.31 end=2.00
+  phi=0.5 size=2.0: survives=True peak=17.63 end=2.00
+  phi=0.5 size=12.0: survives=True peak=95.78 end=2.00
+  phi=0.9 size=2.0: survives=True peak=14.28 end=2.00
+  phi=0.9 size=12.0: survives=True peak=75.68 end=2.00
+Our model, share FROZEN at zero (B = 1, proposition says not determinate for phi < 0.95):
+  phi=0.0 size=2.0: survives=False peak=275.78 end=-332.75
+  phi=0.0 size=12.0: survives=False peak=1644.65 end=-2006.48
+  phi=0.5 size=2.0: survives=False peak=15336.56 end=15336.56
+  phi=0.5 size=12.0: survives=False peak=92009.33 end=92009.33
+  phi=0.9 size=2.0: survives=False peak=345.47 end=-15198.99
+  phi=0.9 size=12.0: survives=False peak=2062.80 end=-91203.96
+Our model, share frozen at 0.10 (below theta* = 0.24 for phi = 0):
+  phi=0.0: survives=False peak=396.93 end=1.10
+  phi=0.5: survives=True peak=53.01 end=2.10
+lambda = 0.6, share free:
+  phi=0.0 size=12: survives=True peak=2.04 theta_min=0.01 quarters with theta<theta*: 38 pi[8,20,40,80]=[-1.9501e+02 -2.2573e+02  7.0000e-02  2.0000e+00]
+  phi=0.5 size=12: survives=True peak=32.20 theta_min=0.02 quarters with theta<theta*: 27 pi[8,20,40,80]=[26.56 18.96  2.81  2.  ]

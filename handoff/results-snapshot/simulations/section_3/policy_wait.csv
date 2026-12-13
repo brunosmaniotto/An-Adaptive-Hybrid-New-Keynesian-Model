@@ -1,0 +1,9 @@
+shock,economy,initial_share,loss_respond,wait4_loss_change_pct,wait4_loss_change_pct_alt,wait8_loss_change_pct,wait8_loss_change_pct_alt,trough_respond,trough_wait4,peak_respond,peak_wait4
+transitory,textbook,0.92,3.9,3.6,-26.3,3.6,-26.3,-0.65,-0.0,3.94,4.0
+transitory,high,0.92,4.0,4.2,-25.9,4.2,-25.9,-0.66,-0.0,3.97,4.04
+transitory,medium,0.5,5.4,10.7,-15.2,10.8,-14.8,-0.76,-0.0,4.17,4.29
+transitory,low,0.2,8.2,43.8,32.7,75.2,112.7,-0.91,-0.09,4.37,4.64
+persistent,textbook,0.92,338.3,16.4,-23.9,75.8,45.5,-5.49,-2.87,11.29,13.3
+persistent,high,0.92,58.0,-2.1,-38.6,11.6,-55.1,-3.1,-1.95,4.5,4.85
+persistent,medium,0.5,126.2,5.7,-33.6,49.0,-20.2,-3.76,-2.6,5.36,6.03
+persistent,low,0.2,295.0,18.3,-22.8,160.2,81.1,-4.77,-3.87,6.99,8.28

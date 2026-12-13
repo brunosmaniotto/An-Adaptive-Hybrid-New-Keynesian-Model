@@ -1,0 +1,46 @@
+lambda 0.35
+phi=0.0: B*=0.846 theta*=0.237 second steady state at target +/- 0.70 points
+phi=0.25: B*=0.887 theta*=0.174 second steady state at target +/- 0.74 points
+phi=0.5: B*=0.927 theta*=0.112 second steady state at target +/- 0.78 points
+phi=0.75: B*=0.968 theta*=0.049 second steady state at target +/- 0.85 points
+phi=0.9: B*=0.992 theta*=0.012 second steady state at target +/- 0.96 points
+phi=0.0 size=0.5 H=160 guess=None: conv=True iters=15 resid=0.00e+00 pi[4,8,20,40,80,119]=[2.55 2.32 2.04 2.   2.   2.  ] theta_min=0.79 theta_end=0.92 maxabs=2.8
+phi=0.0 size=0.5 H=160 guess=0.0: conv=True iters=18 resid=0.00e+00 pi[4,8,20,40,80,119]=[2.55 2.32 2.04 2.   2.   2.  ] theta_min=0.79 theta_end=0.92 maxabs=2.8
+phi=0.0 size=0.5 H=320 guess=None: conv=True iters=15 resid=0.00e+00 pi[4,8,20,40,80,119]=[2.55 2.32 2.04 2.   2.   2.  ] theta_min=0.79 theta_end=0.92 maxabs=2.8
+phi=0.0 size=0.5 H=320 guess=0.0: conv=True iters=16 resid=0.00e+00 pi[4,8,20,40,80,119]=[2.55 2.32 2.04 2.   2.   2.  ] theta_min=0.79 theta_end=0.92 maxabs=2.8
+phi=0.0 size=0.75 H=160 guess=None: conv=False iters=400 resid=1.41e-02 pi[4,8,20,40,80,119]=[3.1  2.99 2.29 2.   2.   2.  ] theta_min=0.23 theta_end=0.92 maxabs=3.3
+phi=0.0 size=0.75 H=160 guess=0.0: conv=False iters=400 resid=6.29e-02 pi[4,8,20,40,80,119]=[3.14 3.07 2.63 2.   2.   2.  ] theta_min=0.16 theta_end=0.92 maxabs=3.3
+phi=0.0 size=0.75 H=320 guess=None: conv=False iters=400 resid=1.41e-02 pi[4,8,20,40,80,119]=[3.1  2.99 2.29 2.   2.   2.  ] theta_min=0.23 theta_end=0.92 maxabs=3.3
+phi=0.0 size=0.75 H=320 guess=0.0: conv=False iters=400 resid=8.54e-02 pi[4,8,20,40,80,119]=[3.15 3.1  2.74 2.   2.   2.  ] theta_min=0.14 theta_end=0.92 maxabs=3.3
+phi=0.0 size=1.0 H=160 guess=None: conv=False iters=400 resid=2.57e-01 pi[4,8,20,40,80,119]=[3.82 3.96 4.61 2.   2.   2.  ] theta_min=0.06 theta_end=0.92 maxabs=4.7
+phi=0.0 size=1.0 H=160 guess=0.0: conv=False iters=400 resid=1.39e-01 pi[4,8,20,40,80,119]=[3.56 3.45 2.71 2.   2.   2.  ] theta_min=0.13 theta_end=0.92 maxabs=3.7
+phi=0.0 size=1.0 H=320 guess=None: conv=False iters=400 resid=2.55e-01 pi[4,8,20,40,80,119]=[3.81 3.95 4.57 2.   2.   2.  ] theta_min=0.06 theta_end=0.92 maxabs=4.6
+phi=0.0 size=1.0 H=320 guess=0.0: conv=False iters=400 resid=4.07e-01 pi[4,8,20,40,80,119]=[3.12 2.64 0.48 1.96 2.   2.  ] theta_min=0.10 theta_end=0.92 maxabs=3.5
+phi=0.0 size=2.0 H=160 guess=None: conv=False iters=400 resid=2.55e-01 pi[4,8,20,40,80,119]=[5.1  4.86 2.95 2.55 2.   2.  ] theta_min=0.11 theta_end=0.92 maxabs=5.4
+phi=0.0 size=2.0 H=160 guess=0.0: conv=False iters=400 resid=2.45e-01 pi[4,8,20,40,80,119]=[ 4.3   3.26 -1.88  1.87  2.    2.  ] theta_min=0.04 theta_end=0.92 maxabs=5.0
+phi=0.0 size=2.0 H=320 guess=None: conv=False iters=400 resid=2.43e-01 pi[4,8,20,40,80,119]=[4.9  4.47 2.04 0.42 2.   2.  ] theta_min=0.08 theta_end=0.92 maxabs=5.3
+phi=0.0 size=2.0 H=320 guess=0.0: conv=False iters=400 resid=2.52e-01 pi[4,8,20,40,80,119]=[ 4.28  3.21 -1.91  1.87  2.    2.  ] theta_min=0.04 theta_end=0.92 maxabs=5.0
+phi=0.5 size=1.0 H=160 guess=None: conv=True iters=54 resid=0.00e+00 pi[4,8,20,40,80,119]=[3.28 3.09 2.41 2.   2.   2.  ] theta_min=0.21 theta_end=0.92 maxabs=3.5
+phi=0.5 size=1.0 H=160 guess=0.0: conv=True iters=53 resid=0.00e+00 pi[4,8,20,40,80,119]=[3.28 3.09 2.41 2.   2.   2.  ] theta_min=0.21 theta_end=0.92 maxabs=3.5
+phi=0.5 size=1.0 H=320 guess=None: conv=True iters=54 resid=0.00e+00 pi[4,8,20,40,80,119]=[3.28 3.09 2.41 2.   2.   2.  ] theta_min=0.21 theta_end=0.92 maxabs=3.5
+phi=0.5 size=1.0 H=320 guess=0.0: conv=True iters=53 resid=0.00e+00 pi[4,8,20,40,80,119]=[3.28 3.09 2.41 2.   2.   2.  ] theta_min=0.21 theta_end=0.92 maxabs=3.5
+phi=0.5 size=1.25 H=160 guess=None: conv=False iters=400 resid=2.46e-01 pi[4,8,20,40,80,119]=[3.72 3.59 4.18 4.03 2.   2.  ] theta_min=0.01 theta_end=0.92 maxabs=6.4
+phi=0.5 size=1.25 H=160 guess=0.0: conv=False iters=400 resid=1.54e-01 pi[4,8,20,40,80,119]=[3.65 3.46 3.33 2.01 2.   2.  ] theta_min=0.05 theta_end=0.92 maxabs=3.9
+phi=0.5 size=1.25 H=320 guess=None: conv=False iters=400 resid=2.46e-01 pi[4,8,20,40,80,119]=[3.72 3.59 4.18 4.03 2.   2.  ] theta_min=0.01 theta_end=0.92 maxabs=6.4
+phi=0.5 size=1.25 H=320 guess=0.0: conv=False iters=400 resid=1.22e-01 pi[4,8,20,40,80,119]=[3.64 3.44 3.19 2.   2.   2.  ] theta_min=0.07 theta_end=0.92 maxabs=3.9
+phi=0.5 size=2.0 H=160 guess=None: conv=False iters=400 resid=2.29e-01 pi[4,8,20,40,80,119]=[4.6  4.22 3.34 2.01 2.   2.  ] theta_min=0.07 theta_end=0.92 maxabs=5.0
+phi=0.5 size=2.0 H=160 guess=0.0: conv=False iters=400 resid=4.47e-01 pi[4,8,20,40,80,119]=[4.61 4.26 3.47 2.03 2.   2.  ] theta_min=0.06 theta_end=0.92 maxabs=5.0
+phi=0.5 size=2.0 H=320 guess=None: conv=False iters=400 resid=2.29e-01 pi[4,8,20,40,80,119]=[4.6  4.22 3.34 2.01 2.   2.  ] theta_min=0.07 theta_end=0.92 maxabs=5.0
+phi=0.5 size=2.0 H=320 guess=0.0: conv=False iters=400 resid=1.66e-01 pi[4,8,20,40,80,119]=[4.63 4.31 3.85 2.01 2.   2.  ] theta_min=0.04 theta_end=0.92 maxabs=5.0
+phi=0.9 size=2.75 H=160 guess=None: conv=True iters=326 resid=0.00e+00 pi[4,8,20,40,80,119]=[5.19 4.59 3.52 2.87 2.   2.  ] theta_min=0.02 theta_end=0.92 maxabs=5.8
+phi=0.9 size=2.75 H=160 guess=0.0: conv=True iters=362 resid=0.00e+00 pi[4,8,20,40,80,119]=[5.19 4.59 3.52 2.87 2.   2.  ] theta_min=0.02 theta_end=0.92 maxabs=5.8
+phi=0.9 size=2.75 H=320 guess=None: conv=True iters=326 resid=0.00e+00 pi[4,8,20,40,80,119]=[5.19 4.59 3.52 2.87 2.   2.  ] theta_min=0.02 theta_end=0.92 maxabs=5.8
+phi=0.9 size=2.75 H=320 guess=0.0: conv=True iters=285 resid=0.00e+00 pi[4,8,20,40,80,119]=[5.19 4.59 3.52 2.87 2.   2.  ] theta_min=0.02 theta_end=0.92 maxabs=5.8
+phi=0.9 size=3.0 H=160 guess=None: conv=False iters=400 resid=2.10e-01 pi[4,8,20,40,80,119]=[5.48 4.83 3.68 3.34 2.22 2.  ] theta_min=0.00 theta_end=0.91 maxabs=6.2
+phi=0.9 size=3.0 H=160 guess=0.0: conv=False iters=400 resid=8.21e-02 pi[4,8,20,40,80,119]=[5.48 4.83 3.67 3.1  2.   2.  ] theta_min=0.01 theta_end=0.92 maxabs=6.2
+phi=0.9 size=3.0 H=320 guess=None: conv=False iters=400 resid=2.10e-01 pi[4,8,20,40,80,119]=[5.48 4.83 3.68 3.34 2.22 2.  ] theta_min=0.00 theta_end=0.91 maxabs=6.2
+phi=0.9 size=3.0 H=320 guess=0.0: conv=False iters=400 resid=3.39e-01 pi[4,8,20,40,80,119]=[ 5.48  4.83  3.69  3.66 12.68  2.33] theta_min=0.00 theta_end=0.05 maxabs=18.0
+phi=0.9 size=5.0 H=160 guess=None: conv=False iters=400 resid=1.85e-01 pi[4,8,20,40,80,119]=[7.79 6.72 4.78 3.9  2.   2.  ] theta_min=0.00 theta_end=0.92 maxabs=8.9
+phi=0.9 size=5.0 H=160 guess=0.0: conv=False iters=400 resid=2.39e-01 pi[4,8,20,40,80,119]=[7.79 6.72 4.79 4.18 2.02 2.  ] theta_min=0.00 theta_end=0.91 maxabs=8.9
+phi=0.9 size=5.0 H=320 guess=None: conv=False iters=400 resid=1.85e-01 pi[4,8,20,40,80,119]=[7.79 6.72 4.78 3.9  2.   2.  ] theta_min=0.00 theta_end=0.92 maxabs=8.9
+phi=0.9 size=5.0 H=320 guess=0.0: conv=False iters=400 resid=2.20e-01 pi[4,8,20,40,80,119]=[7.79 6.72 4.79 4.12 2.   2.  ] theta_min=0.00 theta_end=0.92 maxabs=8.9

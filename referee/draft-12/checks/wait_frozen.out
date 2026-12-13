@@ -1,0 +1,20 @@
+transitory share0=0.92 frozen=False conv=[True, True, True] loss0=    4.0 wait4   +4.2% wait8   +4.2% | W=4: wait4  -25.9% wait8  -25.9% theta_min 0.92/0.92/0.92
+transitory share0=0.92 frozen=True  conv=[True, True, True] loss0=    4.0 wait4   +4.2% wait8   +4.2% | W=4: wait4  -25.9% wait8  -25.9% theta_min 0.92/0.92/0.92
+transitory share0=0.50 frozen=False conv=[True, True, True] loss0=    5.4 wait4  +10.7% wait8  +10.8% | W=4: wait4  -15.2% wait8  -14.8% theta_min 0.50/0.50/0.50
+transitory share0=0.50 frozen=True  conv=[True, True, True] loss0=    5.7 wait4  +13.1% wait8  +13.7% | W=4: wait4  -11.1% wait8   -9.4% theta_min 0.50/0.50/0.50
+transitory share0=0.20 frozen=False conv=[True, True, True] loss0=    8.2 wait4  +43.8% wait8  +75.2% | W=4: wait4  +32.7% wait8 +112.7% theta_min 0.20/0.20/0.19
+transitory share0=0.20 frozen=True  conv=[True, True, True] loss0=   10.5 wait4  +43.4% wait8  +82.4% | W=4: wait4  +32.0% wait8 +131.4% theta_min 0.20/0.20/0.20
+persistent share0=0.92 frozen=False conv=[True, True, True] loss0=   58.0 wait4   -2.1% wait8  +11.6% | W=4: wait4  -38.6% wait8  -55.1% theta_min 0.16/0.16/0.16
+persistent share0=0.92 frozen=True  conv=[True, True, True] loss0=   31.9 wait4   -2.6% wait8   +4.8% | W=4: wait4  -49.2% wait8  -66.6% theta_min 0.92/0.92/0.92
+persistent share0=0.50 frozen=False conv=[True, True, True] loss0=  126.2 wait4   +5.7% wait8  +49.0% | W=4: wait4  -33.6% wait8  -20.2% theta_min 0.06/0.06/0.06
+persistent share0=0.50 frozen=True  conv=[True, True, True] loss0=   76.8 wait4  +10.0% wait8  +44.8% | W=4: wait4  -43.1% wait8  -28.2% theta_min 0.50/0.50/0.50
+persistent share0=0.20 frozen=False conv=[True, True, True] loss0=  295.0 wait4  +18.3% wait8 +160.2% | W=4: wait4  -22.8% wait8  +81.1% theta_min 0.02/0.02/0.02
+persistent share0=0.20 frozen=True  conv=[True, True, True] loss0=  245.6 wait4  +29.5% wait8 +199.9% | W=4: wait4  -24.7% wait8 +137.6% theta_min 0.20/0.20/0.20
+loss by constant phi_pi, persistent shock, share at rest (free):
+  phi=0.0: conv=False loss W.25=178.6 W4=725.3 theta_min=0.11
+  phi=0.5: conv=False loss W.25=100.5 W4=150.5 theta_min=0.07
+  phi=1.0: conv=True loss W.25=67.9 W4=104.3 theta_min=0.10
+  phi=1.1: conv=True loss W.25=63.9 W4=122.8 theta_min=0.11
+  phi=1.5: conv=True loss W.25=58.0 W4=232.0 theta_min=0.16
+  phi=2.0: conv=True loss W.25=59.4 W4=400.0 theta_min=0.20
+  phi=3.0: conv=True loss W.25=71.0 W4=750.4 theta_min=0.26
