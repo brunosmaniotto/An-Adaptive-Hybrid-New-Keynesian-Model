@@ -121,6 +121,15 @@ for rho in (0.0, 0.5, 0.85):
 print(f"5. solver at lambda = 1 against the closed form: largest gap {textbook_gap:.2e} points of annual inflation")
 assert textbook_gap < 1e-6
 
+# 6. the band with the smooth choice rule: share on the target when inflation
+#    stays d points from the target for good, 1 / (1 + exp(gamma (k d^2 - eps)))
+smooth = pd.DataFrame([dict(distance_points=d,
+                            share=round(1.0 / (1.0 + math.exp(P['gamma'] * (P['k'] * (d / 400.0) ** 2 - EPS))), 2))
+                       for d in (0.0, 0.25, 0.4, 0.5, round(400 * band, 2), 0.7, 1.0)])
+smooth.to_csv(out / 'band_smooth.csv', index=False)
+print("6. share on the target at a steady distance from it (smooth choice):")
+print(smooth.to_string(index=False))
+
 pd.DataFrame([dict(draws=n_draws, checked=n_checked, disagreements=n_wrong,
                    grid_cells=len(df), grid_largest_gap=round(worst, 4),
                    band_points=round(400 * band, 2),

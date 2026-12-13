@@ -167,7 +167,9 @@ This section collects what the switching rule implies before any episode is cons
 Let $\gamma\to\infty$ and let inflation be constant at $\pi^*+d$. The target rule keeps every agent who reconsiders if and only if $|d|\le\sqrt{\varepsilon/k}$.
 \end{result}
 
-With constant inflation the last-inflation rule makes no error and the target rule errs by $d$ every quarter, so $L^T_t-L^L_t = k d^2$. In the calibration the band is $\pm$\N{band} points. A central bank that keeps inflation inside it retains full credibility for ever, even if inflation never equals the target. Outside it, the target rule loses.
+With constant inflation the last-inflation rule makes no error and the target rule errs by $d$ every quarter, so $L^T_t-L^L_t = k d^2$. In the calibration the band is $\pm$\N{band} points. In this limit a central bank that keeps inflation inside it keeps its credibility even if inflation never equals the target, and outside it the target rule loses.
+
+The result is the limit of a smooth object, and the simulations use the smooth one. With \eqref{eq:logit}, the share on the target when inflation stays $d$ from it is $1/(1+\exp[\gamma(kd^2-\varepsilon)])$. In the calibration that is \N{bs.0} at the target, \N{bs.25} a quarter of a point away, \N{bs.50} half a point away, one half at the edge of the band and \N{bs.100} one point away. The band has soft walls: credibility is nearly intact within a quarter of a point of the target, is being lost at half a point, and is gone at one.
 
 At rest the share on the target is not one. With $L^T=L^L$, \eqref{eq:logit} gives $p=1/(1+e^{-\gamma\varepsilon})$, which is \N{thetarest} in the calibration: a few agents are always following inflation.
 
@@ -189,19 +191,19 @@ To see what this means for the economy we take a history as given and ask what t
 \label{tab:away}
 \begin{tabular}{rccccccc}
 \toprule
- & & \multicolumn{2}{c}{From 10 percent} & \multicolumn{2}{c}{From zero} & \multicolumn{2}{c}{Textbook model} \\
+ & & \multicolumn{2}{c}{From 10 percent} & \multicolumn{2}{c}{From zero} & \multicolumn{2}{c}{Nobody switches} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
 $T$ & Share on target & Quarters & Output lost & Quarters & Output gained & Quarters & Output \\
 \midrule
 \input{tab_time_away}
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Quarters: until inflation stays within half a point of the target. Output: cumulative output gap on the way back, percent of annual output. The textbook model is the same model with $\lambda=1$; its entries are the same for both starting points.
+\item Quarters: until inflation stays within half a point of the target. Output: cumulative output gap on the way back, percent of annual output. Nobody switches: the same model with the share on the target fixed at its resting value, from 10 percent. In the textbook model ($\lambda=1$) inflation is back in one quarter at no cost in every row.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-In the textbook model the history is irrelevant. Inflation is at target in the first quarter and no output is lost. With the friction, the cost of returning from 10 percent is negligible after one quarter and \N{cost4} percent of annual output after a year. It is \N{cost8} after two years, \N{cost12} after three and \N{cost20} after five, and it levels off near \N{cost80} once almost nobody is left on the target rule. The cost is convex in the time away for about five years and bounded afterwards.
+In the textbook model the history is irrelevant. Inflation is at target in the first quarter and no output is lost. The same is true, to the second decimal, of an economy in which the anchored share is fixed: with most agents expecting the target whatever happened, the return takes one quarter and costs \N{fixedcost} percent of output after any history. The cost of time away is entirely the work of switching. With it, the cost of returning from 10 percent is negligible after one quarter and \N{cost4} percent of annual output after a year. It is \N{cost8} after two years, \N{cost12} after three and \N{cost20} after five, and it levels off near \N{cost80} once almost nobody is left on the target rule. The cost is convex in the time away for about five years and bounded afterwards.
 
 The right-hand columns show the mirror image. After ten years at zero inflation, with policy free to cut the interest rate and no shock holding inflation down, inflation stays more than half a point below target for \N{backlo40} quarters, and returning requires output above potential. No lower bound on the interest rate is involved: at zero inflation the rule \eqref{eq:tr} prescribes a positive rate. Inflation is sticky below the target for the same reason that it is sticky above it. The public has stopped using the target to forecast.
 
@@ -255,10 +257,32 @@ which is \N{thetastar} here. We checked the proposition numerically in \N{gridce
 
 Three remarks place the result. It is a statement about a fixed $\theta$, and credibility is not fixed. A central bank that relies on a weak rule because credibility is high is safe only while inflation stays in the band; a shock that takes inflation out of it for long lowers $\theta$, raises $B$, and can leave the same rule on the wrong side of \eqref{eq:tp}. Read with Result \ref{res:decay}, the proposition is less a licence than a warning about how the requirement tightens with time away. Second, rational agents work against the central bank here. For a given $\theta$, a larger $\lambda$ raises $B$, because rational agents pass a persistent rise in inflation into expectations in full. Third, the result has precedents. \citet{gabaix2020} obtains a relaxed Taylor principle from cognitive discounting (his Proposition 3), with a fixed attenuation in the place of our state, and a similar criterion with a fixed weight on central bank guidance in his extended model (Proposition 12). \citet{hommes2019} give conditions for their switching model at two points: local stability of the steady state, where half of the agents trust the target (their Proposition 2), and global stability, where none may, which is the rational-expectations condition (Proposition 3). Condition \eqref{eq:tp} gives the requirement at every level of the share, in closed form, and with a fraction of rational agents who know that the others switch.
 
+
+\paragraph{How large a shock a rule survives.} The first remark can be made exact. Let the share move, start it at rest, where every rule in the class satisfies \eqref{eq:tp}, and raise the size of a shock until the model no longer returns to the target. Table \ref{tab:corridor} reports the largest shock that each response to inflation survives.
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{The largest shock a policy rule survives, starting from the resting share}
+\label{tab:corridor}
+\begin{tabular}{ccc}
+\toprule
+Response to inflation & Cost-push shock & Demand shock \\
+\midrule
+\input{tab_corridor}
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Largest impulse, in points at an annual rate and in steps of a quarter point up to \N{cor.cap}, after which the model has a path back to within half a point of the target. Cost-push shocks have persistence 0.85 and shocks to the natural rate 0.9. The response to output is 0.125 throughout. With the share on the target fixed at its resting value every rule in the table survives every shock tried.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
+
+A rule that does not respond to inflation at all survives a cost-push shock of \N{cor.0.cost} points and no more. With a coefficient of one half the limit is \N{cor.50.cost} point, and with 0.9 it is \N{cor.90.cost}. From a coefficient of \N{cor.safe} on, which is above the frontier of \eqref{eq:tp} at zero credibility (\N{frontier0}), no shock in the range breaks the rule. Demand shocks leave more room because they move inflation less. So a weak rule is not safe because credibility is high. It is safe for as long as shocks are small enough to leave credibility high, and the shocks studied in the rest of the paper are not that small. With credibility as a state the Taylor principle becomes a statement about the size of the shocks a rule can take, and Proposition \ref{prop:taylor} is its benchmark for a given share. Two limits of the proposition should also be on record. ``Any rule'' means any response to inflation given the response to output: with no response to output the condition at the resting share is $\phi_\pi>\N{brest}$, and since $B\ge\lambda$ no level of credibility makes every rule stable. And the proposition is the long-run Taylor principle of \citet{woodford2003} and \citet{bullard2002} for a hybrid curve in which average expectations also enter the demand equation, which is why its right-hand side is $B$ and not one.
+
 \section{Inflation too high and too low}
 \label{sec:episodes}
 
-This section runs the textbook model and ours through the same shocks. The textbook model is ours with $\lambda=1$. Every experiment uses the parameters of Table \ref{tab:cal} and starts from the resting share on the target rule unless stated. The shocks are chosen to be simple, not to reproduce any episode.
+This section runs three models through the same shocks: the textbook model, which is ours with $\lambda=1$; ours with the share on the target fixed at its resting value, so that nobody ever switches; and ours. The middle one separates two things that the comparison with the textbook model would confound. Having most agents anchored on the target is one change, and it is not new: a fixed weight on the target does it. Letting them leave is the other. Every experiment uses the parameters of Table \ref{tab:cal} and starts from the resting share on the target rule unless stated. The shocks are chosen to be simple, not to reproduce any episode.
 
 \subsection{Small shocks}
 
@@ -266,23 +290,24 @@ When shocks are small enough to keep inflation inside the band most of the time,
 
 \subsection{A rise and a fall in demand}
 
-The natural rate of interest rises by eight points at an annual rate and returns with persistence 0.9, or falls by the same amount. Table \ref{tab:demand} and Figure \ref{fig:demand} report four models: the textbook model, the textbook model with a Phillips curve whose slope is ten times higher when output is more than one percent above potential, our model, and our model with the same kink.
+The natural rate of interest rises by eight points at an annual rate and returns with persistence 0.9, or falls by the same amount. Table \ref{tab:demand} reports five models: the textbook model; the textbook model with a Phillips curve whose slope is ten times higher when output is more than one percent above potential; our model with nobody switching; our model; and our model with the same kink. Figure \ref{fig:demand} shows three of them.
 
 \begin{table}[htbp]
 \centering
 \begin{threeparttable}
 \caption{A rise and a fall in demand of the same size}
 \label{tab:demand}
+\small
 \begin{tabular}{lccccc}
 \toprule
  & \multicolumn{2}{c}{Rise} & \multicolumn{2}{c}{Fall} & \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
- & Peak & Quarters above 3 & Trough & Quarters below 1 & Lowest share \\
+ & Peak & Quarters away & Trough & Quarters away & Lowest share \\
 \midrule
 \input{tab_demand}
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Peak and trough of inflation, percent a year. Lowest share: lowest share on the target rule after the rise; it is \N{ep.demanddown.switching.share} after the fall in both models with rule switching.
+\item Peak and trough of inflation, percent a year. Quarters away: quarters with inflation more than half a point from the target. Anchored: our model, in which 65 percent of agents are boundedly rational and \N{thetarest} of them start on the target. Lowest share: lowest share on the target rule after the rise; it is \N{ep.demanddown.switching.share} after the fall in both models with rule switching.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
@@ -294,11 +319,11 @@ The natural rate of interest rises by eight points at an annual rate and returns
 \label{fig:demand}
 \end{figure}
 
-Three things stand out. The first is how little inflation moves in our model. After the fall in demand the textbook model reaches \N{ep.demanddown.textbook.trough} percent; ours stays at \N{ep.demanddown.switching.trough}. This is the missing disinflation. After the rise the textbook model peaks at \N{ep.demandup.textbook.peak} percent and ours at \N{ep.demandup.switching.peak}. Most agents begin by expecting the target, so the shock reaches inflation only through the output gap and through the rational minority. The smaller response of inflation is not a smaller response of the economy: because the interest rate reacts to inflation, and inflation moves less, the output gap moves more, \N{ep.demandup.switching.yhigh} percent at its peak against \N{ep.demandup.textbook.yhigh}.
+Three things stand out. The first is how little inflation moves once most agents are anchored. After the fall in demand the textbook model reaches \N{ep.demanddown.textbook.trough} percent; the anchored economy stays at \N{ep.demanddown.fixed.trough}, with or without switching. This is the missing disinflation. After the rise the textbook model peaks at \N{ep.demandup.textbook.peak} percent and the anchored economy at \N{ep.demandup.fixed.peak}. Most agents begin by expecting the target, so the shock reaches inflation only through the output gap and through the rational minority. This part of the result owes nothing to switching, and any model with a large fixed weight on the target shares it. The smaller response of inflation is not a smaller response of the economy: because the interest rate reacts to inflation, and inflation moves less, the output gap moves more, \N{ep.demandup.switching.yhigh} percent at its peak against \N{ep.demandup.textbook.yhigh}.
 
 The second is symmetry. The two panels of the figure are mirror images for the textbook model and for ours. The kinked curve is different. It raises the peak after the rise in demand to \N{ep.demandup.kinked.peak} percent and has no effect at all after the fall, because the kink is never reached. A nonlinear Phillips curve is a theory of inflation that is too high. It has nothing to say about the opposite case. The friction studied here speaks to both with the same parameters, and the two modifications can be combined: with both, the rise in demand gives a peak of \N{ep.demandup.both.peak} percent and \N{ep.demandup.both.above} quarters above 3 percent. On its own our model makes the rise in inflation as small as the fall, which is not what was observed in 2021.
 
-The third is in the bottom panels. In our model inflation is never more than about a point from the target, but it is more than half a point away for \N{ep.demandup.switching.off} quarters, and that is enough. The share on the target rule falls from \N{thetarest} to \N{ep.demandup.switching.share}. An observer who looked only at inflation would call this economy anchored. By Table \ref{tab:cost} it is not: it has moved several rows down, and it stays there for years after the shock has faded.
+The third is what switching adds, and it is the opposite of muting. With nobody switching, inflation is more than half a point from the target for \N{ep.demandup.fixed.off} quarters and the economy ends where it began. With switching it is \N{ep.demandup.switching.off} quarters, and the share on the target rule falls from \N{thetarest} to \N{ep.demandup.switching.share}. Inflation was never more than about a point from the target, and that was enough. An observer who looked only at inflation would call this economy anchored. By Table \ref{tab:cost} it is not: it has moved several rows down, and it stays there for years after the shock has faded. Anchoring explains why inflation moves little in either direction. Switching explains for how long that protection lasts and what the economy looks like when it is gone.
 
 \subsection{Cost-push shocks}
 
@@ -311,21 +336,21 @@ Table \ref{tab:supply} gives a cost-push shock of two points at an annual rate w
 \label{tab:supply}
 \begin{tabular}{lccccccc}
 \toprule
- & \multicolumn{3}{c}{Textbook} & \multicolumn{4}{c}{Rule switching} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-8}
- & Peak & Quarters & Output & Peak & Quarters & Output & Lowest share \\
+ & \multicolumn{2}{c}{Textbook} & \multicolumn{2}{c}{Nobody switches} & \multicolumn{3}{c}{With switching} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
+ & Peak & Quarters & Peak & Quarters & Peak & Quarters & Lowest share \\
 \midrule
 \input{tab_supply}
 \end{tabular}
 \begin{tablenotes}\footnotesize
-\item Peak: highest inflation, percent a year. Quarters: with inflation above 3 percent. Output: largest fall of the output gap, percent.
+\item Peak: highest inflation, percent a year. Quarters: with inflation above 3 percent. Nobody switches: the share on the target fixed at its resting value.
 \end{tablenotes}
 \end{threeparttable}
 \end{table}
 
-A shock that lasts one quarter is the same in both models. A persistent one is not. In the textbook model rational agents bring the whole future of the shock forward and inflation peaks at \N{ep.persist085.textbook.peak} percent; with rule switching it peaks at \N{ep.persist085.switching.peak}. The episode is not shorter, \N{ep.persist085.switching.above} quarters above 3 percent in both, and it leaves the share on the target at \N{ep.persist085.switching.share}. Relative to the textbook model the friction trades height for length, and it leaves a state behind.
+A shock that lasts one quarter is the same in all three models. A persistent one is not. In the textbook model rational agents bring the whole future of the shock forward and inflation peaks at \N{ep.persist085.textbook.peak} percent. In the anchored economy it peaks at \N{ep.persist085.fixed.peak}, with or without switching, and the output gap falls by \N{ep.persist085.switching.ylow} percent at most against \N{ep.persist085.textbook.ylow}. The difference that switching makes is again in the length. With nobody switching inflation is above 3 percent for \N{ep.persist085.fixed.above} quarters. With switching it is \N{ep.persist085.switching.above}, as long as in the textbook model, and the share on the target ends at \N{ep.persist085.switching.share}. Anchoring lowers the peak. Switching gives back the length and leaves a state behind.
 
-That state matters for the next shock. A larger cost-push shock that arrives with the share on the target at 0.2 gives a peak of \N{ep.cred.low.peak} percent and \N{ep.cred.low.above} quarters above 3 percent; the same shock in an anchored economy gives \N{ep.cred.high.peak} and \N{ep.cred.high.above}. The time inflation takes to return after a given shock rises from \N{lag.80.quarters} quarters when the share starts at 0.8 to \N{lag.20.quarters} when it starts at 0.2. The lags of monetary policy are long and variable in this model because credibility is.
+That state matters for the next shock. A larger cost-push shock that arrives with the share on the target at 0.2 gives a peak of \N{ep.cred.low.peak} percent and \N{ep.cred.low.above} quarters above 3 percent; the same shock in an anchored economy gives \N{ep.cred.high.peak} and \N{ep.cred.high.above}. The time inflation takes to return after a given shock rises from \N{lag.80.quarters} quarters when the share starts at 0.8 to \N{lag.20.quarters} when it starts at 0.2. How long a given shock lasts depends on the credibility with which it is met.
 
 The same trade appears when shocks come in sequence and policy is slow to respond. With a rise in demand followed by three cost-push shocks and a policy coefficient of 1.1, the textbook model peaks at \N{tm.mix.textbook.peak} percent and takes \N{tm.mix.textbook.down} quarters from the peak to fall below 3 percent for good. Our model peaks at \N{tm.mix.switching.peak} and takes \N{tm.mix.switching.down}. Adding the kinked curve to ours raises the peak to \N{tm.mix.both.peak} and the way down to \N{tm.mix.both.down} quarters. The last mile is slow in our model for the reason given in Section \ref{sec:state}: by the time the shocks fade, few agents are still forecasting with the target.
 
@@ -353,6 +378,10 @@ $\lambda$ & Peak & Peak, rise & Trough, fall & Lowest share on target \\
 \end{table}
 
 Two things change with the share, in the same direction. Inflation moves more: the peak after the cost-push shock rises from \N{el.cost.0.peak} percent with no rational agents to \N{el.cost.35.peak} in the baseline and \N{el.cost.100.peak} in the textbook model, and the same ordering holds for demand on both sides. And credibility is lost faster. After the rise in demand the share on the target falls to \N{el.up.0.share} with no rational agents, to \N{el.up.35.share} in the baseline and to \N{el.up.60.share} when rational agents are 60 percent. The boundedly rational agents are the buffer, since they do not pass an expected shock into prices. The rational agents are the channel: they see a persistent shock coming, raise or lower prices at once, and so take inflation out of the band, which is what moves the others off the target. A larger rational share therefore does not make the economy easier to stabilize. It brings inflation closer to the textbook response and erodes sooner the anchor that the others provide.
+
+\subsection{How much depends on the round numbers}
+
+The behavioural parameters were chosen to be round, so it matters which results depend on them. Appendix \ref{app:sensitivity} changes one at a time and repeats the rise in demand and the persistent cost-push shock. The peaks do not depend on them: across all variations the peak after the rise in demand is between \N{se.dpeak.min} and \N{se.dpeak.max} percent, because the peak is set by the anchored share and by $\lambda$. The state does. The lowest share on the target after the rise in demand is \N{se.base.dshare} in the baseline and ranges from \N{se.dshare.min} to \N{se.dshare.max}. It is \N{se.k1.dshare} if agents compare the rules on one quarter and \N{se.k6.dshare} if on six; \N{se.eta05.dshare} if a twentieth reconsider each quarter and \N{se.eta20.dshare} if a fifth do; and \N{se.eps4.dshare} if the attention cost is four times larger, which widens the band to \N{se.eps4.band} points. In that last case a demand shock of this size no longer costs credibility, and the statement that credibility is spent while inflation hardly moves does not hold; a persistent cost-push shock still takes the share to \N{se.eps4.cshare}. What is robust is the ordering of the three models and the mechanism. How much credibility a given shock costs is a quantitative matter that the paper does not settle.
 
 \subsection{What an econometrician would see}
 
@@ -457,9 +486,9 @@ points & target & inflation & Quarters & Half & five years & lost & 0.25 & 4 \\
 \end{threeparttable}
 \end{table}
 
-Up to \N{po.base.maxok} points, more tightening means an earlier return and more credibility, at a cost in output. With \N{po.base.maxok} points inflation is back for good in \N{po.base.4.back} quarters instead of \N{po.base.0.back}, half of the boundedly rational agents forecast with the target after \N{po.base.4.half} quarters instead of \N{po.base.0.half}, and five years on the share on the target is \N{po.base.4.share} instead of \N{po.base.0.share}. Inflation dips under the target on the way, to \N{po.base.4.low} percent. That is harmless, because it stays inside the band of Result \ref{res:band}, whose lower edge is \N{bandlow} percent, and inside the band the target rule keeps its advantage.
+Up to \N{po.base.maxok} points, more tightening means an earlier return and more credibility, at a cost in output. With \N{po.base.maxok} points inflation is back for good in \N{po.base.4.back} quarters instead of \N{po.base.0.back}, half of the boundedly rational agents forecast with the target after \N{po.base.4.half} quarters instead of \N{po.base.0.half}, and five years on the share on the target is \N{po.base.4.share} instead of \N{po.base.0.share}. Inflation dips under the target on the way, to \N{po.base.4.low} percent. That is harmless, because it stays near the band of Result \ref{res:band}, whose lower edge is \N{bandlow} percent in the limit, and the dip is short.
 
-From \N{po.base.minbad} points the table turns. Inflation gets near the target sooner still, in \N{po.base.5.first} quarters, but it goes through the band to \N{po.base.5.low} percent, and the target rule is then failing again, from the other side. Agents who had begun to return leave, and inflation is back for good only after \N{po.base.5.back} quarters. With 8 points inflation falls to \N{po.base.8.low} percent and takes \N{po.base.8.back} quarters to return, longer than with no extra tightening at all, and after five years the share on the target is \N{po.base.8.share}. The central bank has exchanged inflation that is too high for inflation that is too low, the second half of Section \ref{sec:episodes}. The loss with a weight of 0.25 on output is flat between 4 and 5 points and rises after; with a weight of 4 it rises with every point, as in Table \ref{tab:disinflation}.
+From \N{po.base.minbad} points the table turns. Inflation gets near the target sooner still, in \N{po.base.5.first} quarters, but it goes through the band to \N{po.base.5.low} percent and stays under it, and the target rule is then failing again, from the other side. Agents who had begun to return leave, and inflation is back for good only after \N{po.base.5.back} quarters. With 8 points inflation falls to \N{po.base.8.low} percent and takes \N{po.base.8.back} quarters to return, longer than with no extra tightening at all, and after five years the share on the target is \N{po.base.8.share}. The central bank has exchanged inflation that is too high for inflation that is too low, the second half of Section \ref{sec:episodes}. The loss with a weight of 0.25 on output is flat between 4 and 5 points and rises after; with a weight of 4 it rises with every point, as in Table \ref{tab:disinflation}.
 
 The reason is that the anchor is the target, and the test that agents apply to it is symmetric: a miss below counts as much as a miss above. Overshooting could pay in a model in which the anchor is an average of the inflation people have lived through, since a spell below the target would pull that average down sooner. Adding such a rule to the menu, one of the variants of Section \ref{sec:gears}, does not change the answer here. With it the disinflation is slower to begin with, \N{po.exp.0.back} quarters, and 4 extra points cut that to \N{po.exp.4.back} with inflation never below \N{po.exp.4.low} percent; 6 points take inflation to \N{po.exp.6.low} percent and the return to \N{po.exp.6.back} quarters, and 8 points to \N{po.exp.8.low} percent and \N{po.exp.8.back} quarters. With a long memory of past forecast errors there is less room, not more: 2 points help (\N{po.mem.2.back} quarters instead of \N{po.mem.0.back}), but 4 already take inflation to \N{po.mem.4.low} percent and the return to \N{po.mem.4.back} quarters, because credibility does not come back in time to stop the fall. The prescription that comes out of the model is to return to the target as fast as the weight on output allows and not to go through it. The useful margin below the target is the width of the band.
 
@@ -621,6 +650,29 @@ which is \eqref{eq:logit}. The parameter $\gamma$ measures how similar agents ar
 Three properties of the model come from this comparison and not from the particular numbers. The choice is asymmetric: at a tie the target wins, which is what brings agents back once inflation is at the target again. The comparison is in squared errors, so a rule is abandoned for missing by much or for missing for long, and inside a band around the target it is never abandoned (Result \ref{res:band}). And the cost is one of attention and not of computation: the alternative to the target is the simplest use of the series, its last value. Section \ref{sec:gears} lets agents do more with the series at a higher cost.
 
 The value $\varepsilon=1$, in squared points of annual inflation, is chosen for its reading and not calibrated to an estimate of information costs: over three quarters, the target is kept unless it has done worse than last quarter's inflation by more than one miss of a full point.
+
+\section{Sensitivity to the behavioural parameters}
+\label{app:sensitivity}
+
+\begin{table}[htbp]
+\centering
+\begin{threeparttable}
+\caption{One behavioural parameter changed at a time}
+\label{tab:sensitivity}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+ & & \multicolumn{3}{c}{Rise in demand} & \multicolumn{3}{c}{Cost-push shock} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+ & Band & Peak & Quarters & Share & Peak & Quarters & Share \\
+\midrule
+\input{tab_sensitivity}
+\end{tabular}
+\begin{tablenotes}\footnotesize
+\item Band: $\sqrt{\varepsilon/k}$ in points. Peak: highest inflation, percent a year. Quarters: with inflation more than half a point from the target. Share: lowest share on the target rule. Shocks as in Tables \ref{tab:demand} and \ref{tab:supply} (persistence 0.85 for the cost-push shock). Each economy starts from its own resting share.
+\end{tablenotes}
+\end{threeparttable}
+\end{table}
 
 \section{Proof of Proposition \ref{prop:taylor}}
 \label{app:proof}

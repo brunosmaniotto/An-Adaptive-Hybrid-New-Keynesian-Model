@@ -44,6 +44,8 @@ def make(kind, eta=None):
     eta = P['eta'] if eta is None else eta
     if kind == 'baseline':
         return WindowLearner(P['k'], eta, EPS, PS, G, TH0)
+    if kind == 'fixed':          # nobody switches: the share stays at its resting value
+        return WindowLearner(P['k'], 0.0, EPS, PS, G, TH0)
     if kind == 'experience':
         return ExperienceLearner(P['k'], eta, EPS, EPS, PS, 0.98, 0.01, 0.03, None, G)
     if kind == 'trend':
@@ -84,6 +86,10 @@ for level in (10.0, 0.0):
             row[f'{kind}_quarters_back'] = r['back']
             row[f'{kind}_cum_output'] = round(r['cum_y'], 2)
             assert r['converged']
+        r = after(hist, 'fixed')
+        assert r['converged']
+        row['fixed_quarters_back'] = r['back']
+        row['fixed_cum_output'] = round(r['cum_y'], 3)
         std = dict(P); std['lambda_fire'] = 1.0
         r = after(hist, 'baseline', std)
         row['standard_quarters_back'] = r['back']

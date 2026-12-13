@@ -98,6 +98,7 @@ def main():
         run_script(sim_dir / 'section_3/three_model_comparison.py', "Section 3: Kinked curve and rule switching")
         run_script(sim_dir / 'section_3/episodes.py', "Rebuilt Section 4: textbook model against rule switching")
         run_script(sim_dir / 'section_3/policy.py', "Rebuilt Section 5: waiting, and bringing inflation down")
+        run_script(sim_dir / 'section_3/sensitivity.py', "Rebuilt appendix: sensitivity to the behavioural parameters")
         
         # Appendices
         run_script(sim_dir / 'appendix_B/reanchoring.py', "Fig B1: Reanchoring")

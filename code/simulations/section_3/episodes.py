@@ -25,7 +25,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'code' / 'models'))
 from parameters import get_default_params   # noqa: E402
-from solver import solve                    # noqa: E402
+from solver import solve, WindowLearner                    # noqa: E402
 
 BASE = get_default_params()
 REST = 1.0 / (1.0 + math.exp(-BASE['gamma'] * BASE['epsilon']))
@@ -34,9 +34,12 @@ T = 80
 rows, paths = [], {}
 
 
-def run(exp, model, eu=None, er=None, rho_u=0.0, rho_r=0.0, theta0=REST, **kw):
+def run(exp, model, eu=None, er=None, rho_u=0.0, rho_r=0.0, theta0=REST, frozen=False, **kw):
     p = dict(BASE); p.update(kw)
-    r = solve(p, T, eu=eu, er=er, rho_u=rho_u, rho_r=rho_r, theta0=theta0)
+    lr = None
+    if frozen:      # nobody ever switches: the share on the target stays at theta0
+        lr = WindowLearner(p['k'], 0.0, p['epsilon'], p['pi_star'], p['gamma'], theta0)
+    r = solve(p, T, eu=eu, er=er, rho_u=rho_u, rho_r=rho_r, theta0=theta0, learner=lr)
     a = 400 * r.pi
     switching = p['lambda_fire'] < 1.0
     rows.append(dict(experiment=exp, model=model,
@@ -68,6 +71,7 @@ small = dict(correlation=round(float(np.corrcoef(r_t.pi[1:], r_s.pi[1:])[0, 1]),
 # persistence of a cost-push shock
 for rho in (0.0, 0.5, 0.85):
     run(f'persist_{rho}', 'textbook', eu=imp(0.005), rho_u=rho, lambda_fire=1.0)
+    run(f'persist_{rho}', 'fixed share', eu=imp(0.005), rho_u=rho, frozen=True)
     run(f'persist_{rho}', 'switching', eu=imp(0.005), rho_u=rho)
 
 # same shock, different credibility
@@ -80,6 +84,7 @@ for name, sign in (('demand_up', 1.0), ('demand_down', -1.0)):
     er = imp(sign * 0.02)
     run(name, 'textbook', er=er, rho_r=0.9, lambda_fire=1.0)
     run(name, 'kinked curve', er=er, rho_r=0.9, lambda_fire=1.0, **KINK)
+    run(name, 'fixed share', er=er, rho_r=0.9, frozen=True)
     run(name, 'switching', er=er, rho_r=0.9)
     run(name, 'switching and kinked curve', er=er, rho_r=0.9, **KINK)
 

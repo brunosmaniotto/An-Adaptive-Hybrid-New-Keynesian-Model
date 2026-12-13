@@ -51,19 +51,23 @@ rows = []
 for T in (1, 4, 8, 12, 20, 40, 80):
     rows.append(f"{T} & {hi.loc[T, 'baseline_share_on_target']:.2f} & {int(hi.loc[T, 'baseline_quarters_back'])} & "
                 f"{-hi.loc[T, 'baseline_cum_output']:.2f} & {int(lo.loc[T, 'baseline_quarters_back'])} & "
-                f"{lo.loc[T, 'baseline_cum_output']:.2f} & {int(hi.loc[T, 'standard_quarters_back'])} & "
-                f"{abs(hi.loc[T, 'standard_cum_output']):.2f} \\\\\n")
+                f"{lo.loc[T, 'baseline_cum_output']:.2f} & {int(hi.loc[T, 'fixed_quarters_back'])} & "
+                f"{abs(hi.loc[T, 'fixed_cum_output']):.2f} \\\\\n")
     N[f'share{T}'] = f(hi.loc[T, 'baseline_share_on_target'])
     N[f'cost{T}'] = f(-hi.loc[T, 'baseline_cum_output'])
     N[f'backhi{T}'] = str(int(hi.loc[T, 'baseline_quarters_back']))
     N[f'backlo{T}'] = str(int(lo.loc[T, 'baseline_quarters_back']))
     N[f'gainlo{T}'] = f(lo.loc[T, 'baseline_cum_output'])
 (HERE / 'tab_time_away.tex').write_text(''.join(rows) + "\\bottomrule\n")
+assert hi.fixed_cum_output.nunique() == 1 and hi.fixed_quarters_back.nunique() == 1
+assert (hi.standard_quarters_back == 1).all() and (hi.standard_cum_output.abs() < 0.005).all()
+N['fixedcost'] = f(-hi.fixed_cum_output.iloc[0])
+N['fixedback'] = str(int(hi.fixed_quarters_back.iloc[0]))
 
 # ---- Section 4: episodes
 import pickle
 R3 = ROOT / 'output' / 'simulations' / 'section_3'
-SLUG = {'textbook': 'textbook', 'kinked curve': 'kinked', 'switching': 'switching',
+SLUG = {'textbook': 'textbook', 'kinked curve': 'kinked', 'switching': 'switching', 'fixed share': 'fixed',
         'switching and kinked curve': 'both', 'switching, high credibility': 'high',
         'switching, low credibility': 'low'}
 ep = pd.read_csv(R3 / 'episodes.csv')
@@ -101,19 +105,20 @@ N['ep.small.sdratio'] = f(sm.sd_ratio)
 
 E = ep.set_index(['experiment', 'model'])
 rows = []
-for m in ('textbook', 'kinked curve', 'switching', 'switching and kinked curve'):
+for m in ('textbook', 'kinked curve', 'fixed share', 'switching', 'switching and kinked curve'):
     u, d = E.loc[('demand_up', m)], E.loc[('demand_down', m)]
     sh = '--' if u.lowest_share != u.lowest_share else f"{u.lowest_share:.2f}"
-    name = {'textbook': 'Textbook', 'kinked curve': 'Kinked Phillips curve', 'switching': 'Rule switching',
-            'switching and kinked curve': 'Both'}[m]
-    rows.append(f"{name} & {u.peak:.1f} & {int(u.quarters_above_3)} & {f(d.trough, 1)} & {int(d.quarters_below_1)} & {sh} \\\\\n")
+    name = {'textbook': 'Textbook', 'kinked curve': 'Textbook, kinked Phillips curve', 'fixed share': 'Anchored, nobody switches',
+            'switching': 'Anchored, with switching', 'switching and kinked curve': 'With switching and the kink'}[m]
+    rows.append(f"{name} & {u.peak:.1f} & {int(u.quarters_off_half_point)} & {f(d.trough, 1)} & {int(d.quarters_off_half_point)} & {sh} \\\\\n")
 (HERE / 'tab_demand.tex').write_text(''.join(rows) + "\\bottomrule\n")
 
 rows = []
 for rho in ('0.0', '0.5', '0.85'):
-    t, s_ = E.loc[(f'persist_{rho}', 'textbook')], E.loc[(f'persist_{rho}', 'switching')]
-    rows.append(f"Persistence {rho.rstrip('0').rstrip('.') or '0'} & {t.peak:.1f} & {int(t.quarters_above_3)} & {-t.output_low:.1f} & "
-                f"{s_.peak:.1f} & {int(s_.quarters_above_3)} & {-s_.output_low:.1f} & {s_.lowest_share:.2f} \\\\\n")
+    t, x_, s_ = (E.loc[(f'persist_{rho}', m)] for m in ('textbook', 'fixed share', 'switching'))
+    rows.append(f"Persistence {rho.rstrip('0').rstrip('.') or '0'} & {t.peak:.1f} & {int(t.quarters_above_3)} & "
+                f"{x_.peak:.1f} & {int(x_.quarters_above_3)} & "
+                f"{s_.peak:.1f} & {int(s_.quarters_above_3)} & {s_.lowest_share:.2f} \\\\\n")
 (HERE / 'tab_supply.tex').write_text(''.join(rows) + "\\bottomrule\n")
 
 tm = pd.read_csv(R3 / 'three_model_comparison.csv')
@@ -309,6 +314,43 @@ for r, tag in zip(evp.itertuples(), ('all', 'post')):
     N[f'evp.{tag}.t'] = f(r.interaction_t, 1)
     N[f'evp.{tag}.nanch'] = str(int(r.quarters_anchored))
     N[f'evp.{tag}.nnot'] = str(int(r.quarters_not))
+
+# ---------------------------------------------------------------- fix pass, stage 1
+cor = pd.read_csv(R3 / 'policy_corridor.csv')
+assert cor.capped_fixed.all()
+N['cor.cap'] = f(cor.largest_shock_fixed.max(), 0)
+rows = []
+for phi, g in cor.groupby('phi_pi'):
+    g = g.set_index('shock')
+    cells = []
+    for kind, tag in (('cost-push', 'cost'), ('demand', 'demand')):
+        r = g.loc[kind]
+        k = f"cor.{int(round(100 * phi))}.{tag}"
+        N[k] = ('more than ' + f(r.largest_shock_free, 0)) if r.capped_free else f(r.largest_shock_free)
+        cells.append('$>$' + f(r.largest_shock_free, 0) if r.capped_free else f(r.largest_shock_free))
+    rows.append(f"{phi:.2f} & {cells[0]} & {cells[1]} \\\\\n")
+(HERE / 'tab_corridor.tex').write_text(''.join(rows) + "\\bottomrule\n")
+N['cor.safe'] = f(cor[cor.capped_free].phi_pi.min())
+N['brest'] = f(1 - (1 - 0.35) * float(s.share_at_rest))
+bs = pd.read_csv(R4 / 'band_smooth.csv')
+for r in bs.itertuples():
+    N[f"bs.{int(round(100 * r.distance_points))}"] = f(r.share)
+se = pd.read_csv(R3 / 'sensitivity.csv')
+assert se.demand_converged.all() and se.cost_converged.all()
+SES = {'baseline': 'base', 'window of 1 quarter': 'k1', 'window of 2 quarters': 'k2', 'window of 6 quarters': 'k6',
+       'a twentieth reconsider': 'eta05', 'a fifth reconsider': 'eta20', 'attention cost a quarter as large': 'epsq',
+       'attention cost four times as large': 'eps4', 'choice four times as sharp': 'g4', 'choice ten times as sharp': 'g10'}
+rows = []
+for r in se.itertuples():
+    k = f"se.{SES[r.case]}"
+    N[k + '.band'] = f(r.band_points)
+    N[k + '.dpeak'] = f(r.demand_peak, 1); N[k + '.doff'] = str(int(r.demand_quarters_off)); N[k + '.dshare'] = f(r.demand_lowest_share)
+    N[k + '.cpeak'] = f(r.cost_peak, 1); N[k + '.coff'] = str(int(r.cost_quarters_off)); N[k + '.cshare'] = f(r.cost_lowest_share)
+    rows.append(f"{r.case[0].upper() + r.case[1:]} & {r.band_points:.2f} & {r.demand_peak:.1f} & {int(r.demand_quarters_off)} & "
+                f"{r.demand_lowest_share:.2f} & {r.cost_peak:.1f} & {int(r.cost_quarters_off)} & {r.cost_lowest_share:.2f} \\\\\n")
+(HERE / 'tab_sensitivity.tex').write_text(''.join(rows) + "\\bottomrule\n")
+N['se.dshare.min'] = f(se.demand_lowest_share.min()); N['se.dshare.max'] = f(se.demand_lowest_share.max())
+N['se.dpeak.min'] = f(se.demand_peak.min(), 1); N['se.dpeak.max'] = f(se.demand_peak.max(), 1)
 
 with open(HERE / 'numbers.tex', 'w') as fh:
     fh.write("% generated by make_numbers.py; do not edit\n")
