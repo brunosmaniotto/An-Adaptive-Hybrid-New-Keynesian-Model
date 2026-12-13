@@ -13,6 +13,13 @@ B. Bringing inflation down. Inflation has been at 10 percent for ten years, so
    response for two years, and a gradual increase. A second run of each policy
    freezes the shares, to show what re-anchoring contributes on the way down.
 
+D. Should inflation be taken below the target? The same disinflation with an
+   extra, announced tightening on top of the baseline rule: a policy shock of
+   v points (annual rate) in the first quarter that decays at 0.9 per quarter.
+   Small v brings inflation to the target sooner; large v takes it below. Run
+   for the baseline learner, for an anchor drawn from experience, and for long
+   memory.
+
 Loss: sum over quarters of the squared inflation gap (points, annual rate)
 plus W times the squared output gap (percent), W = 0.25 in the baseline and
 W = 4 as the alternative (the weight used in the thesis version).
@@ -28,7 +35,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / 'code' / 'models'))
 from parameters import get_default_params   # noqa: E402
-from solver import solve, WindowLearner     # noqa: E402
+from solver import solve, WindowLearner, ExperienceLearner, DiscountLearner   # noqa: E402
 
 P = get_default_params()
 PS, EPS, G = P['pi_star'], P['epsilon'], P['gamma']
@@ -115,10 +122,50 @@ for name, path in POLICIES:
                      quarters_above_3=int((a1 > 3.0).sum())))
 C = pd.DataFrame(rows)
 
+# ---------------------------------------------------------------- D
+TD = 160
+RHO_EXTRA = 0.9
+
+
+def start_kind(kind):
+    if kind == 'baseline':
+        lr = WindowLearner(P['k'], P['eta'], EPS, PS, G, REST)
+    elif kind == 'experience':
+        lr = ExperienceLearner(P['k'], P['eta'], EPS, EPS, PS, 0.98, 0.01, 0.03, None, G)
+    else:
+        lr = DiscountLearner(0.9, P['eta'], EPS, PS, G, REST)
+    lr.seed(PS)
+    for _ in range(40):
+        lr.update(0.025)
+    return lr
+
+
+rows = []
+for kind, sizes in (('baseline', (0, 1, 2, 3, 4, 5, 6, 8)), ('experience', (0, 2, 4, 6, 8)),
+                    ('long memory', (0, 2, 4, 6, 8))):
+    for v in sizes:
+        ev = np.zeros(TD); ev[1] = v / 400.0
+        r = solve(dict(P), TD, ev=ev, rho_v=RHO_EXTRA, learner=start_kind(kind), pi0=0.025, seed=False)
+        assert r.converged, (kind, v)
+        a = 400 * r.pi
+        away = np.where(abs(a[1:] - 2.0) >= 0.5)[0]
+        rows.append(dict(learner=kind, extra_points=v,
+                         first_quarter_within_half_point=next((t for t in range(1, TD) if a[t] < 2.5), None),
+                         quarters_back=int(away[-1] + 2) if len(away) else 1,
+                         lowest_inflation=round(a[1:].min(), 2),
+                         quarters_below_1p5=int((a[1:] < 1.5).sum()),
+                         quarters_to_half_share=next((t for t in range(TD) if r.theta[t] > 0.5), None),
+                         share_after_five_years=round(r.theta[20], 2),
+                         output_lost=round(-100 * r.y[1:].sum() / 4, 2),
+                         trough=round(100 * r.y.min(), 2),
+                         loss=round(loss(r), 0), loss_alt=round(loss(r, 4.0), 0)))
+D = pd.DataFrame(rows)
+
 out = ROOT / 'output' / 'simulations' / 'section_3'
 out.mkdir(parents=True, exist_ok=True)
 A.to_csv(out / 'policy_wait.csv', index=False)
 B.to_csv(out / 'policy_disinflation.csv', index=False)
 C.to_csv(out / 'policy_second_shock.csv', index=False)
+D.to_csv(out / 'policy_overshoot.csv', index=False)
 pd.set_option('display.width', 250)
-print(A.to_string(index=False)); print(); print(B.to_string(index=False)); print(); print(C.to_string(index=False))
+print(A.to_string(index=False)); print(); print(B.to_string(index=False)); print(); print(C.to_string(index=False)); print(); print(D.to_string(index=False))
