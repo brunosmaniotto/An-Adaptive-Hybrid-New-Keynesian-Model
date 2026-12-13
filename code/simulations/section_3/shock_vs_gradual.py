@@ -26,6 +26,7 @@ from policy_experiments import (
     find_recovery_time,
 )
 from parameters import get_default_params, override_params
+from parameters import LOSS_WEIGHT_Y
 
 CONFIG = {
     'T': 80,
@@ -39,8 +40,8 @@ CONFIG = {
     'eta': 0.10,
     'k': 3,
     'epsilon': 6.25e-6,
-    'gamma': None,   # hard switching, as in the baseline
-    'lambda_y': 0.25,
+    'gamma': 4.0e5,  # logit switching, as in the baseline
+    'lambda_y': LOSS_WEIGHT_Y,
 }
 
 def run_experiment(config: dict) -> dict:

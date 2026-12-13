@@ -6,7 +6,7 @@ from full_model import FullModel
 from parameters import get_default_params
 
 if __name__ == '__main__':
-    T = 80; shock = np.zeros(T); shock[4]=0.007; shock[6]=0.005; shock[8]=0.006
+    T = 80; shock = np.zeros(T); shock[4]=0.007; shock[6]=0.005; shock[8]=0.006; shock *= 0.35   # standard-model peak near 12 percent
     params = get_default_params(); params['phi_pi']=1.1
     model_ad = FullModel(params)
     res_ad = model_ad.simulate(T=T, shock_path=shock, rho_u=0.84, initial_theta=0.60)

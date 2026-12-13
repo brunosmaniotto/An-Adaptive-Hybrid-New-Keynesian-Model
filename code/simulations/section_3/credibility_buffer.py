@@ -28,7 +28,7 @@ def run_scenario(theta_0, delay):
     params = get_default_params()
     T = 60
     eu = np.zeros(T)
-    eu[1] = 0.005
+    eu[1] = 0.001   # 0.4 points annualized; larger shocks de-anchor at any credibility
     fpi = np.full(T, params['phi_pi'])
     fy = np.full(T, params['phi_y'])
     fpi[1:delay + 1] = 0.0
@@ -42,8 +42,8 @@ if __name__ == "__main__":
     print("Running simulations for Figure 13 (Credibility Buffer)...")
     
     scenarios = [
-        {'label': 'High Cred (Immediate)', 'theta': 0.95, 'delay': 0},
-        {'label': 'High Cred (Delayed)', 'theta': 0.95, 'delay': 8},
+        {'label': 'High Cred (Immediate)', 'theta': 0.92, 'delay': 0},
+        {'label': 'High Cred (Delayed)', 'theta': 0.92, 'delay': 8},
         {'label': 'Low Cred (Immediate)', 'theta': 0.50, 'delay': 0},
         {'label': 'Low Cred (Delayed)', 'theta': 0.50, 'delay': 8}
     ]

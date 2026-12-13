@@ -18,6 +18,7 @@ from dataclasses import dataclass
 
 from mab_learning import MABLearning
 from parameters import get_default_params, override_params
+from parameters import LOSS_WEIGHT_Y
 
 
 @dataclass
@@ -92,7 +93,7 @@ def gradual_policy(
 def compute_welfare(
     result: PolicySimResult,
     pi_target: float,
-    lambda_y: float = 0.25
+    lambda_y: float = LOSS_WEIGHT_Y
 ) -> float:
     """
     Compute welfare loss.

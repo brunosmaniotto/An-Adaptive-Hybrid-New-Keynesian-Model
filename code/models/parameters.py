@@ -74,7 +74,7 @@ def get_learning_params() -> Dict[str, Any]:
         'k': 3,             # Memory window (periods for loss evaluation)
         'eta': 0.10,        # Calvo updating probability
         'epsilon': 6.25e-6, # Simplicity bias: (0.0025)^2, a 1 pp annualized miss in quarterly decimals
-        'gamma': None,      # Softmax inverse temperature (None = hard indicator)
+        'gamma': 4.0e5,     # Logit intensity of choice; gamma * epsilon = 2.5 (None = winner takes all)
     }
 
 
@@ -330,3 +330,12 @@ def override_params(base: Dict[str, float],
     params = base.copy()
     params.update(overrides)
     return params
+
+
+# Welfare loss: sum of (pi - pi*)^2 + LOSS_WEIGHT_Y * y^2 with pi in quarterly
+# decimals. 0.25 / 16 is a weight of 0.25 on the output gap relative to
+# annualized inflation. The original code used 0.25 against quarterly inflation,
+# which is a weight of 4 against annualized inflation and reverses the policy
+# rankings; it is kept as LOSS_WEIGHT_Y_OLD for the robustness rows.
+LOSS_WEIGHT_Y = 0.25 / 16
+LOSS_WEIGHT_Y_OLD = 0.25

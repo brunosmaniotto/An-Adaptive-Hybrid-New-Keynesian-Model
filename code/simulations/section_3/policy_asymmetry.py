@@ -17,11 +17,12 @@ sys.path.insert(0, str(PROJECT_ROOT / 'code' / 'models'))
 from full_model import FullModel
 from solver import innovations_for_levels
 from parameters import get_default_params, override_params
+from parameters import LOSS_WEIGHT_Y
 
 def compute_loss(result, pi_star=0.005, end=16):
     pi_dev = np.float64(result.pi[:end]) - np.float64(pi_star)
     y_dev = np.float64(result.y[:end])
-    loss = np.sum(pi_dev**2, dtype=np.float64) + 0.25 * np.sum(y_dev**2, dtype=np.float64)
+    loss = np.sum(pi_dev**2, dtype=np.float64) + LOSS_WEIGHT_Y * np.sum(y_dev**2, dtype=np.float64)
     return loss * np.float64(10000)
 
 if __name__ == "__main__":

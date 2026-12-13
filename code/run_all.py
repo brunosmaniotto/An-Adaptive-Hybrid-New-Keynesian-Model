@@ -87,10 +87,12 @@ def main():
         run_script(sim_dir / 'section_3/shock_vs_gradual.py', "Table 6 Simulation")
         
         # Section 4: Extensions
-        run_script(sim_dir / 'section_4/hyperinflation.py', "Fig 14: Hyperinflation")
-        run_script(sim_dir / 'section_4/brazil.py', "Fig 15: Brazil")
-        run_script(sim_dir / 'section_4/long_memory.py', "Fig 16: Long Memory")
-        run_script(sim_dir / 'section_4/japan.py', "Fig 17: Japan")
+        # Rebuilt in wave 2. The original scripts in section_4/ (hyperinflation,
+        # brazil, long_memory, japan) did not survive the unified solver and are
+        # kept for reference only, outside the pipeline.
+        run_script(sim_dir / 'section_4_rebuild/stability_map.py', "Section 4: Stability map")
+        run_script(sim_dir / 'section_4_rebuild/stabilization.py', "Section 4: Ending a high inflation")
+        run_script(sim_dir / 'section_4_rebuild/scar_length.py', "Section 4: Scar length")
         
         # Appendices
         run_script(sim_dir / 'appendix_B/reanchoring.py', "Fig B1: Reanchoring")
@@ -139,10 +141,7 @@ def main():
         run_script(plot_dir / 'section_3/figure_13_credibility_buffer.py', "Plot Fig 13")
         
         # Section 4
-        run_script(plot_dir / 'section_4/figure_14_hyperinflation.py', "Plot Fig 14")
-        run_script(plot_dir / 'section_4/figure_15_brazil.py', "Plot Fig 15")
-        run_script(plot_dir / 'section_4/figure_16_long_memory.py', "Plot Fig 16")
-        run_script(plot_dir / 'section_4/figure_17_japan.py', "Plot Fig 17")
+        # Figures for the rebuilt Section 4 are not drawn yet (tables only).
         
         # Appendices
         run_script(plot_dir / 'appendix_B/figure_B1_reanchoring.py', "Plot Fig B1")
@@ -158,7 +157,7 @@ def main():
         
         table_dir = CODE_DIR / 'tables'
         run_script(table_dir / 'section_2/table_02_transitory_persistent.py', "Table 2: Transitory vs Persistent")
-        run_script(table_dir / 'section_2/table_03_paradox_learning.py', "Table 3: Paradox of Learning")
+        # Table 3 (paradox of faster learning) dropped in wave 2: no trap under the unified solver.
         
         # Section 3 Tables
         run_script(table_dir / 'section_3/table_05_credibility_buffer.py', "Table 5: Credibility Buffer")

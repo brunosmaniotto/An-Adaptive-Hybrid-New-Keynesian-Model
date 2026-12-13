@@ -18,8 +18,9 @@ sys.path.insert(0, str(PROJECT_ROOT / 'code' / 'models'))
 
 from full_model import FullModel
 from parameters import get_default_params, override_params
+from parameters import LOSS_WEIGHT_Y
 
-def compute_welfare(pi, y, pi_star, lambda_y=0.25):
+def compute_welfare(pi, y, pi_star, lambda_y=LOSS_WEIGHT_Y):
     """Compute sum of squared deviations."""
     return np.sum((pi - pi_star)**2) + lambda_y * np.sum(y**2)
 
