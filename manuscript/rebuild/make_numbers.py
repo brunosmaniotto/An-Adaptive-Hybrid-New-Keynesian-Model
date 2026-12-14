@@ -231,20 +231,25 @@ N['bandlow'] = f(2.0 - float(N['band']), 2)
 # ---------------------------------------------------------------- Section 6
 ri = pd.read_csv(R4 / 'rising_inflation.csv')
 rows = []
+WORDS = {'stable': 'unique', 'explosive': 'none', 'indeterminate': 'many'}
 for r in ri.itertuples():
-    k = f"ri.{int(r.quarters_rising)}"
-    N[k + '.reached'] = str(int(r.inflation_reached))
-    N[k + '.target'] = f(r.target)
-    N[k + '.trend'] = f(r.trend)
-    N[k + '.need'] = f(r.response_needed, 1)
     rows.append(f"{int(r.quarters_rising)} & {int(r.inflation_reached)} & {r.target:.2f} & {r.trend:.2f} & "
-                f"{r.response_needed:.1f} \\\\\n")
+                f"{r.response_needed_fixed_shares:.2f} & {WORDS[r.baseline_rule_fixed_shares]} \\\\\n")
 (HERE / 'tab_rising.tex').write_text(''.join(rows) + "\\bottomrule\n")
-lowest = ri.response_needed.min()
-N['ri.lastfree'] = str(int(ri[ri.response_needed == lowest].quarters_rising.max()))
-N['ri.firstbound'] = str(int(ri[ri.response_needed > 1.5].quarters_rising.min()))
-N['ri.lowestgrid'] = f(lowest, 1)
-N['ri.needmax'] = f(ri.response_needed.max(), 1)
+free = ri[ri.response_needed_fixed_shares == 0.0]
+bound = ri[ri.response_needed_fixed_shares > 1.5]
+assert free.quarters_rising.max() < bound.quarters_rising.min()
+assert (bound.baseline_rule_fixed_shares != 'stable').all() and (free.baseline_rule_fixed_shares == 'stable').all()
+N['ri.lastfree'] = str(int(free.quarters_rising.max()))
+N['ri.lastfree.target'] = f(free.loc[free.quarters_rising.idxmax(), 'target'])
+N['ri.firstbound'] = str(int(bound.quarters_rising.min()))
+N['ri.firstbound.target'] = f(bound.loc[bound.quarters_rising.idxmin(), 'target'])
+N['ri.needmin'] = f(bound.response_needed_fixed_shares.min())
+N['ri.needmax'] = f(bound.response_needed_fixed_shares.max())
+assert bound.baseline_rule_fixed_shares.nunique() == 1
+N['ri.fail'] = {'explosive': 'no bounded solution', 'indeterminate': 'many bounded solutions'}[bound.baseline_rule_fixed_shares.iloc[0]]
+# the simulated returns are not used; the text only says that they pass through deep deflation
+assert (bound.simulated_lowest_inflation < -10.0).all()
 smap = pd.read_csv(R4 / 'stability_map.csv')
 m35 = smap[(smap.lam - 0.35).abs() < 1e-9].set_index('target_share')
 for th in (0.0, 0.05, 0.1, 0.15, 0.2, 0.25):
@@ -252,13 +257,17 @@ for th in (0.0, 0.05, 0.1, 0.15, 0.2, 0.25):
     N[f"sm.trend.{int(round(100 * th))}"] = f(row.rest_trend)
     N[f"sm.last.{int(round(100 * th))}"] = f(row.rest_last)
 st = pd.read_csv(R4 / 'stabilization.csv')
-orth = st[(st.strategy == 'orthodox') & st.stable & (st.resid == 0)]
-N['st.orth.min'] = f(orth.phi_pi.min(), 0)
-N['st.orth.trough'] = f(-orth.loc[orth.phi_pi.idxmin(), 'min_y'], 0)
-N['st.orth.fail'] = f(st[(st.strategy == 'orthodox') & ~st.stable].phi_pi.max(), 1)
-rs = st[(st.strategy == 'reset') & (st.phi_pi == 1.5) & st.stable]
-N['st.reset.minq'] = str(int(rs.transition_q.min()))
-N['st.reset.trough'] = f(-rs.loc[rs.transition_q.idxmin(), 'min_y'], 0)
+# Only the count of roots at fixed shares is used (column map_at_start). The simulated
+# returns in this file are not: several of those runs do not converge.
+fz = st[(st.strategy == 'freeze') & (st.phi_pi == 1.5)].iloc[0]
+assert fz.map_at_start == 'explosive'
+N['st.start.target'] = f(fz.cb0); N['st.start.trend'] = f(fz.tf0)
+rs = st[(st.strategy == 'reset') & (st.phi_pi == 1.5)].sort_values('transition_q')
+ok = rs[rs.map_at_start == 'stable']
+assert (rs[rs.transition_q >= ok.transition_q.min()].map_at_start == 'stable').all()
+q = int(ok.transition_q.min())
+N['st.reset.minq'] = ['zero', 'one quarter', 'two quarters', 'three quarters', 'four quarters'][q]
+N['st.reset.target'] = f(ok.cb0.iloc[0])
 sc = pd.read_csv(R4 / 'scar_length.csv')
 N['sc.maxgap'] = {0: 'zero', 1: 'one', 2: 'two'}[int(math.ceil((sc.scar_quarters - sc.formula).abs().max()))]
 _s = sc[(sc.delta - 0.9).abs() < 1e-9].set_index('episode_inflation').scar_quarters
@@ -316,21 +325,73 @@ for r, tag in zip(evp.itertuples(), ('all', 'post')):
     N[f'evp.{tag}.nnot'] = str(int(r.quarters_not))
 
 # ---------------------------------------------------------------- fix pass, stage 1
-cor = pd.read_csv(R3 / 'policy_corridor.csv')
-assert cor.capped_fixed.all()
-N['cor.cap'] = f(cor.largest_shock_fixed.max(), 0)
+# the second steady states under a rule that violates the Taylor principle
+sr = pd.read_csv(R4 / 'second_resting_point.csv')
+sthr = pd.read_csv(R4 / 'second_threshold.csv')
+ss = pd.read_csv(R4 / 'second_summary.csv').iloc[0]
+N['sr.tpfrontier'] = f(ss.tp_frontier)
 rows = []
-for phi, g in cor.groupby('phi_pi'):
-    g = g.set_index('shock')
-    cells = []
-    for kind, tag in (('cost-push', 'cost'), ('demand', 'demand')):
-        r = g.loc[kind]
-        k = f"cor.{int(round(100 * phi))}.{tag}"
-        N[k] = ('more than ' + f(r.largest_shock_free, 0)) if r.capped_free else f(r.largest_shock_free)
-        cells.append('$>$' + f(r.largest_shock_free, 0) if r.capped_free else f(r.largest_shock_free))
-    rows.append(f"{phi:.2f} & {cells[0]} & {cells[1]} \\\\\n")
-(HERE / 'tab_corridor.tex').write_text(''.join(rows) + "\\bottomrule\n")
-N['cor.safe'] = f(cor[cor.capped_free].phi_pi.min())
+for r in sr.itertuples():
+    k = f"sr.{int(round(100 * r.phi_pi))}"
+    g = sthr[sthr.phi_pi == r.phi_pi].sort_values('eta')
+    if r.exists:
+        if r.phi_pi in (0.0, 0.5, 0.9):              # the rows quoted in the text
+            N[k + '.d'] = f(r.distance_points); N[k + '.share'] = f(r.share)
+        if r.phi_pi == 0.0:
+            N[k + '.y'] = f(r.output_gap_pct, 1)
+            N[k + '.lo'] = f(2.0 - r.distance_points); N[k + '.hi'] = f(2.0 + r.distance_points)
+        rows.append(f"{r.phi_pi:.2f} & {r.distance_points:.2f} & {r.share:.2f} & {r.output_gap_pct:.1f} & "
+                    + ' & '.join(f"{v:.2f}" for v in g.largest_miss_with_path) + " \\\\\n")
+    else:
+        assert g.back_from_8_points.all()
+        if r.phi_pi == 1.5:
+            assert g.quarters_from_8_points.min() == g.quarters_from_8_points.max()   # the same at the three rates
+            N[k + '.q8'] = str(int(g.quarters_from_8_points.min()))
+        rows.append(f"{r.phi_pi:.2f} & none & & & \\multicolumn{{3}}{{c}}{{every miss tried}} \\\\\n")
+(HERE / 'tab_second.tex').write_text(''.join(rows) + "\\bottomrule\n")
+ex = sr[sr.exists]
+assert (ex.stable_roots == ex.stable_roots.iloc[0]).all() and (ex.stable_needed == ex.stable_needed.iloc[0]).all()
+assert ex.stable_roots.iloc[0] < ex.stable_needed.iloc[0]          # every one of them is unstable
+N['sr.stable'] = ['no', 'one', 'two', 'three', 'four'][int(ex.stable_roots.iloc[0])]
+N['sr.needed'] = ['no', 'one', 'two', 'three', 'four'][int(ex.stable_needed.iloc[0])]
+N['sr.bandratio.min'] = f(ex.band_ratio.min(), 1); N['sr.bandratio.max'] = f(ex.band_ratio.max(), 1)
+thx = sthr[sthr.largest_miss_with_path.notna()]
+N['sr.ratio.min'] = f(100 * (thx.ratio_to_second.min() - 1), 0); N['sr.ratio.max'] = f(100 * (thx.ratio_to_second.max() - 1), 0)
+assert thx.ratio_to_second.min() > 1.0
+sm_ = pd.read_csv(R4 / 'second_margin.csv')
+for phi in (0.0, 0.5):
+    g = sm_[sm_.phi_pi == phi].sort_values('rational_share')
+    assert g.rational_share.iloc[0] == 0.0 and abs(g.rational_share.iloc[-1] - 0.35) < 1e-9
+    assert g.ratio_to_second.is_monotonic_increasing and g.ratio_to_second.iloc[0] > 1.0   # wider with more rational agents, there without them
+    base = sthr[(sthr.phi_pi == phi) & ((sthr.eta - g.eta.iloc[0]).abs() < 1e-9)].ratio_to_second.iloc[0]
+    assert abs(base - g.ratio_to_second.iloc[-1]) < 0.005                                   # the same number as in the table
+    N[f"srm.{int(100 * phi)}.lam0"] = f(100 * (g.ratio_to_second.iloc[0] - 1), 0)
+    N[f"srm.{int(100 * phi)}.base"] = f(100 * (g.ratio_to_second.iloc[-1] - 1), 0)
+sn = pd.read_csv(R4 / 'second_no_output_response.csv')
+assert sn.stable_roots.iloc[0] > sn.stable_needed.iloc[0] and sn.stable_roots.iloc[-1] < sn.stable_needed.iloc[-1]
+N['sr.noy.indet.phi'] = f(sn[sn.stable_roots > sn.stable_needed].phi_pi.max())
+N['sr.noy.indet.roots'] = ['no', 'one', 'two', 'three', 'four'][int(sn.stable_roots.iloc[0])]
+sb = pd.read_csv(R4 / 'second_beyond.csv')
+WORD = ['no', 'one', 'two', 'three', 'four']
+b0, b6 = sb[sb.rational_share < 0.5], sb[sb.rational_share > 0.5]
+assert (b0.stable_roots_no_credibility == 0).all() and not b0.path_back.any()      # baseline: no bounded solution, no path
+assert (b6.stable_roots_no_credibility == 2).all() and b6.path_back.all()          # 0.6: many solutions, a path is found
+N['sr.zero.base'] = WORD[int(b0.stable_roots_no_credibility.iloc[0])]
+N['sr.zero.lam60'] = WORD[int(b6.stable_roots_no_credibility.iloc[0])]
+N['sr.lam60.mult'] = f(sb.multiple.iloc[0], 1)
+sv = pd.read_csv(R4 / 'second_sensitivity.csv').set_index('case')
+for case, tag in (('baseline', 'base'), ('window of 1 quarter', 'k1'), ('window of 6 quarters', 'k6'),
+                  ('attention cost a quarter as large', 'epsq'), ('attention cost four times as large', 'eps4'),
+                  ('choice ten times as sharp', 'g10'), ('no rational agents', 'lam0'), ('rational share 0.6', 'lam60')):
+    N[f'srs.{tag}.0'] = f(sv.loc[case, 'distance_0'])
+assert abs(sv.loc['a twentieth reconsider', 'distance_0'] - sv.loc['baseline', 'distance_0']) < 1e-12
+assert abs(sv.loc['a fifth reconsider', 'distance_0'] - sv.loc['baseline', 'distance_0']) < 1e-12
+N['srs.min'] = f(sv[['distance_0', 'distance_50', 'distance_90']].min().min())
+N['srs.max'] = f(sv[['distance_0', 'distance_50', 'distance_90']].max().max())
+sc = pd.read_csv(R4 / 'second_shock_contrast.csv')
+for r in sc[sc.phi_pi == 0.0].itertuples():
+    N[f"srx.{int(round(100 * r.phi_pi))}.{int(round(100 * r.eta)):02d}"] = \
+        ('more than ' + f(r.largest_cost_push, 0)) if r.capped else f(r.largest_cost_push)
 N['brest'] = f(1 - (1 - 0.35) * float(s.share_at_rest))
 bs = pd.read_csv(R4 / 'band_smooth.csv')
 for r in bs.itertuples():
@@ -403,6 +464,285 @@ N['cal.wlag'] = f(_beta * (1 - _lam) * (1 - _rest))
 N['cal.wtarget'] = f(_beta * (1 - _lam) * _rest)
 _B = 1 - (1 - _lam) * _rest
 N['cal.longrun'] = f(4 * _kap / (1 - _beta * _B))             # annual points of inflation per point of permanent output gap
+
+# ---------------------------------------------------------------- draft 14: what the rational agents know
+KN = (('naive', 'Naive', 'naive'), ('others', 'Know the others', 'others'), ('switching', 'Know the switching', 'full'))
+EK = {'cost_push': 'cost', 'demand_up': 'up', 'demand_down': 'down'}
+ks = pd.read_csv(R4 / 'knowledge_shocks.csv')
+for r in ks.itertuples():
+    k = f"rk.{EK[r.experiment]}.{int(round(100 * r.rational_share))}.{dict((a_, c_) for a_, b_, c_ in KN)[r.knowledge]}"
+    N[k + '.peak'] = f(r.peak, 1); N[k + '.peak2'] = f(r.peak); N[k + '.trough'] = f(r.trough, 1)
+    N[k + '.share'] = f(r.lowest_share); N[k + '.off'] = str(int(r.quarters_off_half_point))
+    N[k + '.outlow'] = f(-r.output_low, 1)
+kr = pd.read_csv(R4 / 'knowledge_return.csv')
+for r in kr.itertuples():
+    k = f"rk.ret.{int(r.quarters_at_10)}.{dict((a_, c_) for a_, b_, c_ in KN)[r.knowledge]}"
+    N[k + '.cost'] = f(r.output_cost); N[k + '.back'] = str(int(r.quarters_back)); N[k + '.share5'] = f(r.share_after_5_years)
+kw = pd.read_csv(R4 / 'knowledge_wait.csv')
+for r in kw.itertuples():
+    k = f"rk.wait.{r.shock}.{int(round(100 * r.share0))}.{dict((a_, c_) for a_, b_, c_ in KN)[r.knowledge]}"
+    N[k + '.pct'] = pct(r.wait_change_pct); N[k + '.loss'] = f(r.loss_rule, 0); N[k + '.peak'] = f(r.peak_rule, 1)
+kg = pd.read_csv(R4 / 'knowledge_gap.csv').set_index('experiment')
+N['rk.gap.others'] = f(kg.gap_others_points.max()); N['rk.gap.naive'] = f(kg.gap_naive_points.max(), 1)
+N['rk.gap.others.share'] = f(kg.gap_others_share.max()); N['rk.gap.naive.share'] = f(kg.gap_naive_share.max())
+assert kg.gap_others_points.max() < 0.1 < kg.gap_naive_points.min()
+K35 = ks[ks.rational_share == 0.35].set_index(['experiment', 'knowledge'])
+KR, KW = kr.set_index(['quarters_at_10', 'knowledge']), kw.set_index(['shock', 'share0', 'knowledge'])
+_hi = kw.share0.max()
+rows = []
+for kind, label, _ in KN:
+    rows.append(f"{label} & {K35.loc[('cost_push', kind), 'peak']:.1f} & {K35.loc[('demand_up', kind), 'peak']:.1f} & "
+                f"{f(K35.loc[('demand_down', kind), 'trough'], 1)} & {K35.loc[('demand_up', kind), 'lowest_share']:.2f} & "
+                f"{KR.loc[(12, kind), 'output_cost']:.2f} & {KR.loc[(20, kind), 'output_cost']:.2f} & "
+                f"{pct(KW.loc[('persistent', _hi, kind), 'wait_change_pct'])} & {pct(KW.loc[('persistent', 0.2, kind), 'wait_change_pct'])} \\\\\n")
+(HERE / 'tab_knowledge.tex').write_text(''.join(rows) + "\\bottomrule\n")
+rows = []
+KL = ks.set_index(['rational_share', 'knowledge', 'experiment'])
+for lam in (0.2, 0.35, 0.6):
+    for kind, label, _ in KN:
+        g = KL.loc[(lam, kind)]
+        rows.append(f"{lam:.2f} & {label} & {g.loc['cost_push', 'peak']:.1f} & {g.loc['cost_push', 'lowest_share']:.2f} & "
+                    f"{g.loc['demand_up', 'peak']:.1f} & {f(g.loc['demand_down', 'trough'], 1)} & "
+                    f"{g.loc['demand_up', 'lowest_share']:.2f} & {int(g.loc['demand_up', 'quarters_off_half_point'])} \\\\\n")
+    if lam != 0.6:
+        rows.append("\\addlinespace\n")
+(HERE / 'tab_knowledge_lambda.tex').write_text(''.join(rows) + "\\bottomrule\n")
+rows = []
+for Tq in (4, 12, 20, 40):
+    cells = [f"{Tq // 4}", f"{KR.loc[(Tq, 'switching'), 'share_left']:.2f}"]
+    for kind, _, _ in KN:
+        cells += [str(int(KR.loc[(Tq, kind), 'quarters_back'])), f"{KR.loc[(Tq, kind), 'output_cost']:.2f}"]
+    rows.append(' & '.join(cells) + " \\\\\n")
+(HERE / 'tab_knowledge_return.tex').write_text(''.join(rows) + "\\bottomrule\n")
+# the economy with naive rational agents and no shock: inflation gap follows a first-order
+# difference equation with root b (beta (1 + sigma phi_y) + kappa sigma) / (1 + sigma phi_y + kappa sigma phi_pi)
+_sig, _fy = 1.0, 0.125
+
+
+def _naive_root(share, fpi):
+    b_ = (1 - _lam) * (1 - share)
+    return b_ * (_beta * (1 + _sig * _fy) + _kap * _sig) / (1 + _sig * _fy + _kap * _sig * fpi)
+
+
+N['rk.root.gone'] = f(_naive_root(0.0, 1.5)); N['rk.root.gone.weak'] = f(_naive_root(0.0, 0.0))
+N['rk.root.rest'] = f(_naive_root(_rest, 1.5))
+N['rk.root.bmax'] = f((1 + _sig * _fy) / (_beta * (1 + _sig * _fy) + _kap * _sig))
+assert _naive_root(0.0, 0.0) < 1 and _naive_root(0.0, 1.5) < 2 / 3
+assert pd.read_csv(R4 / 'knowledge_naive_root.csv').gap.max() < 1e-8      # the closed form against the solver
+
+# ---------------------------------------------------------------- draft 14: waiting, by shock and credibility
+wg = pd.read_csv(R4 / 'cred_wait_grid.csv')
+assert wg.converged.all()
+SIZES = sorted(wg.size_points.unique())
+
+
+def sz(x):
+    return f"{x:g}"
+
+
+for r in wg.itertuples():
+    k = f"wg.{int(round(100 * r.persistence))}.{sz(r.size_points)}.{r.model}.{int(round(100 * r.share0))}"
+    N[k + '.pct'] = pct(r.pct_wait4); N[k + '.pctn'] = f(abs(r.pct_wait4), 0); N[k + '.pct8'] = pct(r.pct_wait8)
+    N[k + '.extra'] = f(r.extra_wait4, 1) if abs(r.extra_wait4) >= 10 else f(r.extra_wait4)
+    N[k + '.loss'] = f(r.loss_rule, 0) if r.loss_rule >= 10 else f(r.loss_rule, 1)
+    N[k + '.pctalt'] = pct(r.pct_wait4_alt)
+    N[k + '.share8.rule'] = f(r.share_after_2_years_rule); N[k + '.share8.wait'] = f(r.share_after_2_years_wait)
+    N[k + '.pi4.rule'] = f(r.inflation_after_year_rule, 1); N[k + '.pi4.wait'] = f(r.inflation_after_year_wait, 1)
+
+
+def rng(v):
+    lo_, hi_ = pct(v.min()), pct(v.max())
+    return lo_ if lo_ == hi_ else f"{lo_} to {hi_}"
+
+
+WG = wg.set_index(['persistence', 'model', 'share0'])
+COLS = (('switching', 0.92), ('switching', 0.5), ('switching', 0.2), ('textbook', 0.92))
+RHO = ((0.0, 'Cost-push, gone next quarter'), (0.5, 'Cost-push, persistence 0.5'), (0.85, 'Cost-push, persistence 0.85'))
+rows = []
+for rho, label in RHO:
+    cells, cellsf = [], []
+    for model, sh in COLS:
+        v = WG.loc[(rho, model, sh), 'pct_wait4']
+        cells.append(rng(v))
+        N[f"wg.{int(round(100 * rho))}.{model}.{int(round(100 * sh))}.min"] = pct(v.min())
+        N[f"wg.{int(round(100 * rho))}.{model}.{int(round(100 * sh))}.max"] = pct(v.max())
+        N[f"wg.{int(round(100 * rho))}.{model}.{int(round(100 * sh))}.maxn"] = f(v.abs().max(), 0)
+        N[f"wg.{int(round(100 * rho))}.{model}.{int(round(100 * sh))}.minn"] = f(v.abs().min(), 0)
+        if model == 'switching':
+            vf = WG.loc[(rho, 'frozen', sh), 'pct_wait4']
+            cellsf.append(rng(vf))
+            N[f"wg.{int(round(100 * rho))}.frozen.{int(round(100 * sh))}.min"] = pct(vf.min())
+            N[f"wg.{int(round(100 * rho))}.frozen.{int(round(100 * sh))}.max"] = pct(vf.max())
+    rows.append(f"{label} & " + ' & '.join(cells) + " \\\\\n")
+    rows.append("\\quad share frozen & " + ' & '.join(cellsf) + " & \\\\\n")
+# every size: waiting costs more, in percent, the lower the share, and the low-credibility bank loses more than the textbook one
+for (rho, size), g in wg[wg.model == 'switching'].groupby(['persistence', 'size_points']):
+    v = g.sort_values('share0', ascending=False).pct_wait4.values
+    assert v[0] < v[1] < v[2], (rho, size, v)
+wd = pd.read_csv(R4 / 'cred_wait_demand.csv')
+assert wd.converged.all()
+WD = wd.set_index(['persistence', 'model', 'share0'])
+rows.append("\\addlinespace\n")
+for rho, label in ((0.5, 'Demand, persistence 0.5'), (0.9, 'Demand, persistence 0.9')):
+    cells = []
+    for model, sh in COLS:
+        v = WD.loc[(rho, model, sh), 'pct_wait4']
+        cells.append(rng(v))
+        N[f"wd.{int(round(100 * rho))}.{model}.{int(round(100 * sh))}.min"] = pct(v.min())
+        N[f"wd.{int(round(100 * rho))}.{model}.{int(round(100 * sh))}.max"] = pct(v.max())
+        N[f"wd.{int(round(100 * rho))}.{model}.{int(round(100 * sh))}.maxn"] = f(v.max(), 0)
+    rows.append(f"{label} & " + ' & '.join(cells) + " \\\\\n")
+(HERE / 'tab_wait_grid.tex').write_text(''.join(rows) + "\\bottomrule\n")
+for (rho, size), g in wd[wd.model == 'switching'].groupby(['persistence', 'size_points']):
+    v = g.sort_values('share0', ascending=False).pct_wait4.values
+    assert v[0] < v[1] < v[2], (rho, size, v)
+for rho in (0.0, 0.5, 0.85):            # against the textbook bank, as the text says
+    tb = WG.loc[(rho, 'textbook', 0.92), 'pct_wait4'].max()
+    assert WG.loc[(rho, 'switching', 0.2), 'pct_wait4'].min() > tb
+    if rho > 0:
+        assert WG.loc[(rho, 'switching', 0.92), 'pct_wait4'].max() < tb
+    else:
+        assert abs(WG.loc[(rho, 'switching', 0.92), 'pct_wait4'].max() - tb) < 1
+assert SIZES == [0.5, 1.0, 2.0, 4.0] and sorted(wd.size_points.unique()) == [2.0, 4.0, 8.0]   # typed in two table heads and notes
+N['wg.sizes.min'] = sz(min(SIZES)); N['wg.sizes.max'] = sz(max(SIZES))
+N['wd.sizes.min'] = sz(wd.size_points.min()); N['wd.sizes.max'] = sz(wd.size_points.max())
+N['wd.loss.small'] = f(WD.loc[(0.5, 'switching', 0.92), 'loss_rule'].min(), 1)
+
+# what waiting adds to the loss, in units of loss: a credible bank and the largest shock against a bank
+# with low credibility and smaller shocks
+WX = wg[wg.model == 'switching'].set_index(['persistence', 'share0', 'size_points']).extra_wait4
+big = max(SIZES)
+WORD = {0.5: 'half', 0.25: 'a quarter of', 0.125: 'an eighth of'}
+rows = []
+for rho, label in ((0.0, 'Gone next quarter'), (0.5, 'Persistence 0.5'), (0.85, 'Persistence 0.85')):
+    cred = WX.loc[(rho, 0.92, big)]
+    low = [WX.loc[(rho, 0.2, x)] for x in SIZES]
+    rows.append(f"{label} & {f(cred)} & " + ' & '.join(f(x) for x in low) + " \\\\\n")
+    beat = min(x for x in SIZES if WX.loc[(rho, 0.2, x)] > cred)
+    k = f"wg.beat.{int(round(100 * rho))}"
+    N[k + '.size'] = sz(beat); N[k + '.frac'] = WORD[beat / big]
+    N[k + '.cred'] = f(cred); N[k + '.low'] = f(WX.loc[(rho, 0.2, beat)])
+    assert beat < big
+(HERE / 'tab_wait_extra.tex').write_text(''.join(rows) + "\\bottomrule\n")
+assert WX.loc[(0.85, 0.92, big)] < 0 < WX.loc[(0.85, 0.2, min(SIZES))]     # 'a gain' in the text
+N['wg.big'] = sz(big)
+
+# when the option to wait comes back after an inflation
+wa = pd.read_csv(R4 / 'cred_wait_after_inflation.csv')
+assert wa.converged.all()
+WA = wa.set_index(['shock', 'quarters_since_start'])
+rows = []
+for q in sorted(wa.quarters_since_start.unique()):
+    r0 = WA.loc[('transitory', q)]
+    cells = [f"{q / 4:g}", f"{r0.inflation_at_arrival:.1f}", f"{r0.share_at_arrival:.2f}"]
+    for tag in ('transitory', 'half', 'persistent'):
+        r = WA.loc[(tag, q)]
+        cells += [f(r.cost_of_shock, 0), pct(r.pct_of_shock_cost)]
+        k = f"wa.{tag}.{int(q)}"
+        N[k + '.cost'] = f(r.cost_of_shock, 0); N[k + '.pct'] = pct(r.pct_of_shock_cost); N[k + '.pctn'] = f(abs(r.pct_of_shock_cost), 0)
+        N[k + '.extra'] = f(r.extra_wait4, 0) if abs(r.extra_wait4) >= 10 else f(r.extra_wait4, 1)
+        N[k + '.peak.rule'] = f(r.peak_rule, 1); N[k + '.peak.wait'] = f(r.peak_wait, 1)
+        N[k + '.times'] = f(r.pct_of_shock_cost / 100, 1)
+    N[f"wa.{int(q)}.share"] = f(r0.share_at_arrival); N[f"wa.{int(q)}.infl"] = f(r0.inflation_at_arrival, 1)
+    N[f"wa.{int(q)}.years"] = f"{q / 4:g}"
+    rows.append(' & '.join(cells) + " \\\\\n")
+(HERE / 'tab_wait_after.tex').write_text(''.join(rows) + "\\bottomrule\n")
+_w = wa[wa.shock == 'half'].sort_values('quarters_since_start')
+N['wa.first.under25'] = f"{_w[_w.pct_of_shock_cost < 25].quarters_since_start.min() / 4:g}"
+N['wa.first.under10'] = f"{_w[_w.pct_of_shock_cost < 10].quarters_since_start.min() / 4:g}"
+N['wa.ratio.cost'] = f(WA.loc[('half', 12), 'cost_of_shock'] / WA.loc[('half', 80), 'cost_of_shock'], 0)
+
+# ---------------------------------------------------------------- draft 14: the cost of return by share and by rate
+cr = pd.read_csv(R4 / 'cred_cost_of_return.csv')
+cs = pd.read_csv(R4 / 'cred_cost_by_share.csv')
+assert cr.converged.all() and cs.converged.all()
+ET = sorted(cr.eta.unique())
+for r in cr.itertuples():
+    k = f"cr.{int(round(100 * r.eta))}.{int(r.quarters_at_10)}"
+    N[k + '.cost'] = f(r.output_cost); N[k + '.share'] = f(r.share_left); N[k + '.back'] = str(int(r.quarters_back))
+for r in cs.itertuples():
+    N[f"crs.{int(round(100 * r.eta))}.{int(round(100 * r.share_left))}.cost"] = f(r.output_cost)
+CR, CS = cr.set_index(['quarters_at_10', 'eta']).output_cost, cs.set_index(['share_left', 'eta']).output_cost
+CRS = cr.set_index(['quarters_at_10', 'eta']).share_left
+rows = []
+for Tq in (4, 12, 20, 40):
+    rows.append(f"{Tq // 4} year{'s' if Tq > 4 else ''} at 10 percent & " + ' & '.join(f"{CR.loc[(Tq, e)]:.2f}" for e in ET) + " & "
+                + ' & '.join(f"{CRS.loc[(Tq, e)]:.2f}" for e in ET) + " \\\\\n")
+    N[f'cr.ratio.{Tq}'] = f(CR.loc[Tq].max() / CR.loc[Tq].min(), 0)
+rows.append("\\addlinespace\n")
+for sh in sorted(cs.share_left.unique(), reverse=True):
+    rows.append(f"Share on target {sh:.2f} & " + ' & '.join(f"{CS.loc[(sh, e)]:.2f}" for e in ET) + " & & & \\\\\n")
+    N[f'crs.ratio.{int(round(100 * sh))}'] = f(CS.loc[sh].max() / CS.loc[sh].min(), 1)
+(HERE / 'tab_cost_share.tex').write_text(''.join(rows) + "\\bottomrule\n")
+N['crs.ratio.max'] = f(math.ceil(10 * max(CS.loc[sh].max() / CS.loc[sh].min() for sh in cs.share_left.unique())) / 10, 1)   # rounded up: 'less than'
+N['cr.ratio.max'] = f(max(CR.loc[Tq].max() / CR.loc[Tq].min() for Tq in (12, 20)), 0)
+N['cr.ratio.min'] = f(min(CR.loc[Tq].max() / CR.loc[Tq].min() for Tq in (12, 20)), 0)
+
+pr = pd.read_csv(R4 / 'cred_policy_by_rate.csv')
+assert pr.converged.all()
+PR = pr.set_index(['experiment', 'case', 'eta']).value
+ROWS = (('wait transitory', 'share 0.92', 'Wait a year, shock gone next quarter, share 0.92', 'w.t.92', 'p'),
+        ('wait transitory', 'share 0.20', 'Wait a year, shock gone next quarter, share 0.2', 'w.t.20', 'p'),
+        ('wait persistent', 'share 0.92', 'Wait a year, persistent shock, share 0.92', 'w.p.92', 'p'),
+        ('wait persistent', 'share 0.50', 'Wait a year, persistent shock, share 0.5', 'w.p.50', 'p'),
+        ('wait persistent', 'share 0.20', 'Wait a year, persistent shock, share 0.2', 'w.p.20', 'p'),
+        ('disinflation', 'baseline rule: output lost', 'Output lost, baseline rule', 'd.base.out', 2),
+        ('disinflation', 'large for two years: output lost', 'Output lost, large response for two years', 'd.large.out', 2),
+        ('disinflation', 'baseline rule: share five years on', 'Share five years on, baseline rule', 'd.base.share', 2),
+        ('disinflation', 'large for two years: share five years on', 'Share five years on, large response', 'd.large.share', 2),
+        ('disinflation', 'baseline rule: extra loss from the next shock', 'Loss from the next shock, baseline rule', 'd.base.extra', 0),
+        ('disinflation', 'large for two years: extra loss from the next shock', 'Loss from the next shock, large response', 'd.large.extra', 0),
+        ('undershoot', 'extra 2: loss', 'Loss with 2 extra points', 'u.2.loss', 0),
+        ('undershoot', 'extra 4: loss', 'Loss with 4 extra points', 'u.4.loss', 0),
+        ('undershoot', 'extra 6: loss', 'Loss with 6 extra points', 'u.6.loss', 0),
+        ('undershoot', 'extra 8: loss', 'Loss with 8 extra points', 'u.8.loss', 0),
+        ('undershoot', 'extra 4: quarters below 1.5', 'Quarters below 1.5 percent, 4 extra points', 'u.4.below', 'i'),
+        ('undershoot', 'extra 6: quarters below 1.5', 'Quarters below 1.5 percent, 6 extra points', 'u.6.below', 'i'),
+        ('undershoot', 'extra 8: quarters below 1.5', 'Quarters below 1.5 percent, 8 extra points', 'u.8.below', 'i'),
+        ('undershoot', 'extra 8: share five years on', 'Share five years on, 8 extra points', 'u.8.share', 2))
+rows, last = [], None
+for exp, case, label, key, fmt in ROWS:
+    if last is not None and exp.split()[0] != last:
+        rows.append("\\addlinespace\n")
+    last = exp.split()[0]
+    cells = []
+    for e in ET:
+        v = PR.loc[(exp, case, e)]
+        t = pct(v) if fmt == 'p' else (str(int(v)) if fmt == 'i' else f(v, fmt))
+        N[f"pr.{int(round(100 * e))}.{key}"] = t
+        cells.append(t)
+    rows.append(f"{label} & " + ' & '.join(cells) + " \\\\\n")
+(HERE / 'tab_policy_rate.tex').write_text(''.join(rows) + "\\bottomrule\n")
+for e in ET:                                    # the orderings the text relies on, at every rate
+    assert PR.loc[('wait persistent', 'share 0.92', e)] < PR.loc[('wait persistent', 'share 0.50', e)] < PR.loc[('wait persistent', 'share 0.20', e)]
+    assert PR.loc[('wait transitory', 'share 0.92', e)] < PR.loc[('wait transitory', 'share 0.20', e)]
+    assert PR.loc[('disinflation', 'large for two years: extra loss from the next shock', e)] < PR.loc[('disinflation', 'baseline rule: extra loss from the next shock', e)]
+    _ul = {v: PR.loc[('undershoot', f'extra {v}: loss', e)] for v in (0, 2, 4, 6, 8, 10)}
+    _best = min(_ul, key=_ul.get)
+    N[f"pr.{int(round(100 * e))}.u.best"] = str(_best)
+    assert 0 < _best < 8 and _ul[8] > _ul[_best] and _ul[10] > _ul[8]        # some extra tightening pays, 8 points never
+    assert PR.loc[('undershoot', 'extra 8: share five years on', e)] < 0.1
+
+# ---------------------------------------------------------------- draft 14: 2021 to 2023 quarter by quarter
+for k, v in epi.items():
+    if k.startswith('q_within') or k == 'q_quarters':
+        N['epi.' + k.replace('_', '.')] = str(int(round(v)))
+    if k.startswith('q_err') or k.startswith('q_worst'):
+        N['epi.' + k.replace('_', '.')] = f(abs(v), 1)
+    if k.startswith('q_peak'):
+        N['epi.' + k.replace('_', '.')] = f(v, 1)
+qt = pd.read_csv(RE / 'evidence_quarters.csv')
+rows = []
+for r in qt.itertuples():
+    y, q_ = r.quarter[:4], r.quarter[5]
+    imp_ = '' if pd.isna(r.implied_share) else f"{r.implied_share:.2f}"
+    rows.append(f"{y}:{q_} & {r.inflation_last_quarter:.1f} & {r.share:.2f} & {r.survey_median:.1f} & {r.model:.1f} & "
+                f"{r.model_average:.1f} & {r.professionals:.1f} & {imp_} \\\\\n")
+(HERE / 'tab_quarters.tex').write_text(''.join(rows) + "\\bottomrule\n")
+assert qt.set_index('quarter').inflation_last_quarter['2022Q3'] > 10      # 'a quarter with inflation above 10 percent'
+assert float(epi['q_err_onset_br_med']) > 0 > float(epi['q_err_2022Q3_br_med'])     # too low at the onset, too high at the peak
+assert 0.75 < float(epi['q_err_onset_br_med']) < 1.25 and float(epi['q_within_half_br_med']) > float(epi['q_quarters']) / 2   # 'a point', 'most quarters'
+assert float(epi['q_implied_2021Q2']) < float(epi['share_2021Q2']) and float(epi['q_implied_2022Q3']) > qt.set_index('quarter').share['2022Q3']
 
 with open(HERE / 'numbers.tex', 'w') as fh:
     fh.write("% generated by make_numbers.py; do not edit\n")

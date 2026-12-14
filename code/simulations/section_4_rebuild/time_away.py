@@ -16,8 +16,11 @@ B. Cost of disinflation by credibility. Shares held fixed: cumulative output
 
 C. Rising inflation. Inflation has risen by one point (annual rate) every
    quarter for T quarters and agents may also extrapolate the trend. Reported:
-   the shares, and the smallest policy response to inflation that still
-   returns inflation to target (from the stability condition for fixed shares).
+   the shares that the history leaves, and the smallest policy response to
+   inflation that gives a unique bounded solution with the shares fixed there
+   (a count of roots, no simulation). The return itself is simulated only for
+   the record: those paths go through deep deflation and whether the iteration
+   converges on them is not reliable, so the paper does not use them.
 
 Run from the project root: python code/simulations/section_4_rebuild/time_away.py
 """
@@ -32,7 +35,7 @@ sys.path.insert(0, str(ROOT / 'code' / 'models'))
 from parameters import get_default_params                       # noqa: E402
 from solver import (solve, WindowLearner, ExperienceLearner,    # noqa: E402
                     ThreeRuleLearner)
-from stability import threshold                                 # noqa: E402
+from stability import classify                                  # noqa: E402
 
 P = get_default_params()
 PS, EPS, G = P['pi_star'], P['epsilon'], P['gamma']
@@ -118,7 +121,20 @@ print("\nB. Shares held fixed: cumulative output loss (percent of annual output)
 print(B.to_string(index=False))
 
 # ---------------------------------------------------------------- C
+FGRID = np.round(np.arange(0.0, 8.001, 0.05), 2)     # the grid of the stability map
 GRID = (1.1, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0)
+
+
+def fixed_share_frontier(shares):
+    """Smallest coefficient on inflation from which every larger one on the grid
+    gives a unique bounded solution with the shares held fixed."""
+    ok = [classify(P, shares, x) == 'stable' for x in FGRID]
+    if all(ok):
+        return 0.0
+    last_bad = max(i for i, c in enumerate(ok) if not c)
+    return np.inf if last_bad == len(FGRID) - 1 else float(FGRID[last_bad + 1])
+
+
 rows = []
 for T in (4, 8, 12, 14, 16, 18, 20, 30, 40):
     hist = [PS + 0.0025 * (j + 1) for j in range(T)]
@@ -126,9 +142,11 @@ for T in (4, 8, 12, 14, 16, 18, 20, 30, 40):
     for x in hist:
         lr.update(x)
     cb, bl, tf = lr.shares()
-    need_fixed = threshold(P, (cb, bl, tf))
+    need_fixed = fixed_share_frontier((cb, bl, tf))
+    # for the record only: the smallest response on a coarse grid under which the
+    # solver converges on a path back, and how low inflation goes along it
     need, r_need = None, None
-    for phi in GRID:                       # smallest response that works, by simulation
+    for phi in GRID:
         p = dict(P); p['phi_pi'] = phi
         r = after(hist, 'trend', p)
         if r['converged'] and r['back'] < H - 1:
@@ -137,10 +155,11 @@ for T in (4, 8, 12, 14, 16, 18, 20, 30, 40):
     rows.append(dict(quarters_rising=T, inflation_reached=2 + T, target=round(cb, 2),
                      last=round(bl, 2), trend=round(tf, 2),
                      response_needed_fixed_shares=round(need_fixed, 2),
-                     response_needed=need,
-                     quarters_back=r_need['back'] if r_need else None,
-                     output_trough=round(r_need['trough'], 1) if r_need else None,
-                     lowest_inflation=round(r_need['low'], 1) if r_need else None))
+                     baseline_rule_fixed_shares=classify(P, (cb, bl, tf), P['phi_pi']),
+                     simulated_response_needed=need,
+                     simulated_quarters_back=r_need['back'] if r_need else None,
+                     simulated_output_trough=round(r_need['trough'], 1) if r_need else None,
+                     simulated_lowest_inflation=round(r_need['low'], 1) if r_need else None))
 C = pd.DataFrame(rows)
 C.to_csv(out / 'rising_inflation.csv', index=False)
 print("\nC. After inflation rose one point a quarter for T quarters (agents may extrapolate the trend)")

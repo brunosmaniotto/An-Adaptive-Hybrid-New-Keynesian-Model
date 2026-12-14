@@ -397,9 +397,12 @@ def _regimes(pi, y, v0, rho_v, phi_pi, phi_y, P):
 
 
 def _extended_path(learner, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
-                   phi_pi, phi_y, P, tol=1e-11, max_iter=400):
+                   phi_pi, phi_y, P, tol=1e-11, max_iter=400, freeze=False):
     """Fixed point on the path of BR coefficients and, if the model has a zero
-    lower bound or a kinked Phillips curve, on the path of regimes."""
+    lower bound or a kinked Phillips curve, on the path of regimes.
+
+    freeze=True plans as if the shares stayed where they are: the first pass of
+    the iteration, with no fixed point on the share path."""
     H = len(phi_pi)
     piecewise = bool(P.get('zlb')) or P.get('kappa_tight') is not None
     rational = P['lam'] >= 1.0
@@ -416,7 +419,7 @@ def _extended_path(learner, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
     for it in range(1, max_iter + 1):
         pi, y = _path_solve(coef, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
                             phi_pi, phi_y, P, zlb, tight)
-        if rational:
+        if rational or freeze:
             new, resid = coef, 0.0
         else:
             L = learner.copy()
@@ -443,10 +446,46 @@ def _extended_path(learner, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
     return pi, y, False, max(resid, 0.0 if same else 1.0), max_iter
 
 
+def _naive_step(learner, pim1, pim2, u0, r0, v0, rho_u, rho_r, rho_v,
+                phi_pi, phi_y, P):
+    """One quarter with naive rational agents.
+
+    They forecast inflation and output as if everybody were rational: their
+    forecasts are those of the textbook model for the shocks now present.
+    Output expectations are these forecasts for everybody. The boundedly
+    rational agents forecast inflation with their own rules as always.
+    """
+    if P.get('zlb') or P.get('kappa_tight') is not None:
+        raise NotImplementedError('naive rational agents: linear model only')
+    Q = dict(P); Q['lam'] = 1.0
+    tb_pi, tb_y = _path_solve([(P['pi_star'], 0.0, 0.0)] * len(phi_pi), pim1, pim2,
+                              u0, r0, v0, rho_u, rho_r, rho_v, phi_pi, phi_y, Q)
+    a, b, c = learner.coeffs()
+    lam, ps = P['lam'], P['pi_star']
+    ebar = lam * tb_pi[1] + (1 - lam) * (a + b * pim1 + c * pim2)
+    fp, fy = phi_pi[0], phi_y[0]
+    m11, m12 = 1.0, -P['kappa']
+    m21, m22 = P['sigma'] * fp, 1.0 + P['sigma'] * fy
+    r1 = (1 - P['beta']) * ps + P['beta'] * ebar + u0
+    r2 = tb_y[1] + P['sigma'] * ebar - P['sigma'] * (ps * (1 - fp) + v0 - r0)
+    det = m11 * m22 - m12 * m21
+    return (m22 * r1 - m12 * r2) / det, (-m21 * r1 + m11 * r2) / det
+
+
 def solve(params, T, eu=None, er=None, ev=None, rho_u=None, rho_r=None,
           rho_v=None, learner=None, theta0=1.0, pi0=None, phi_pi_path=None,
-          phi_y_path=None, horizon=160, always_resolve=False, seed=True):
+          phi_y_path=None, horizon=160, always_resolve=False, seed=True,
+          knowledge='switching'):
     """Simulate T quarters. Index 0 is the initial condition.
+
+    knowledge : what the rational agents know.
+        'switching' (the paper's model): the rules of the others and how the
+            shares on them will move.
+        'others': the rules of the others and the current shares, but they
+            plan as if the shares stayed where they are, and plan again every
+            quarter.
+        'naive': nothing about the others. They forecast as if everybody were
+            rational (the thesis's naive version).
 
     eu, er, ev : innovations to the cost-push, natural-rate and policy shocks.
         Shocks follow x_t = rho x_{t-1} + e_t. er is in deviations from rn_bar.
@@ -499,14 +538,30 @@ def solve(params, T, eu=None, er=None, ev=None, rho_u=None, rho_r=None,
     plan_pi = plan_y = None
     plan_t0 = 0
     ok, n_solves, n_failed, max_resid, iters = True, 0, 0, 0.0, 0
+    if knowledge not in ('switching', 'others', 'naive'):
+        raise ValueError(knowledge)
+    if knowledge == 'others':
+        always_resolve = True
     for t in range(1, T):
+        if knowledge == 'naive' and P['lam'] < 1.0:
+            pim1 = pi[t - 1]
+            pim2 = pi[t - 2] if t >= 2 else pi0
+            pi[t], y[t] = _naive_step(learner, pim1, pim2, u[t], r[t], v[t],
+                                      rho_u, rho_r, rho_v,
+                                      fpi[t:t + horizon], fy[t:t + horizon], P)
+            i[t] = P['rn_bar'] + ps + fpi[t] * (pi[t] - ps) + fy[t] * y[t] + v[t]
+            learner.update(pi[t])
+            shares[t] = learner.shares()
+            n_solves += 1
+            continue
         if (plan_pi is None or inn[t] or always_resolve
                 or t - plan_t0 >= len(plan_pi)):
             pim1 = pi[t - 1]
             pim2 = pi[t - 2] if t >= 2 else pi0
             plan_pi, plan_y, conv, resid, it = _extended_path(
                 learner, pim1, pim2, u[t], r[t], v[t], rho_u, rho_r, rho_v,
-                fpi[t:t + horizon], fy[t:t + horizon], P)
+                fpi[t:t + horizon], fy[t:t + horizon], P,
+                freeze=(knowledge == 'others'))
             plan_t0 = t
             n_solves += 1
             iters = max(iters, it)

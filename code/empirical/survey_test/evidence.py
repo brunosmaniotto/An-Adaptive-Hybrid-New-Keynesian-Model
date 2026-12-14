@@ -187,15 +187,63 @@ for tag, eta in (('stated', 0.10), ('fast', 0.20)):   # the model's forecast plu
     lit = lit + (d.mich_med - lit).loc[TRAIN[0]:TRAIN[1]].mean()
     E[f'rmse_{tag}'] = rmse((d.mich_med - lit).loc[EPI[0]:EPI[1]])
     E[f'peak_{tag}'] = lit.loc[EPI[0]:EPI[1]].max()
+
+# ---------------------------------------------------------------- D
+# 2021-23 quarter by quarter, on the model's own terms. The formula uses last
+# quarter's inflation, so the comparison is made quarter by quarter and not on
+# inflation over the last year. Two versions of the model's expectation:
+#   boundedly rational   theta * 2 + (1 - theta) * last quarter's inflation
+#   average              0.35 * professionals + 0.65 * the line above, with the
+#                        Survey of Professional Forecasters standing in for the
+#                        rational third (the weight is the calibration's)
+# Each is shifted by the survey's average distance from it in 1992-2019.
+th = theta_path()
+br = th * 2.0 + (1 - th) * d.pi_lag
+rowsq = []
+Q = {}
+for tag, lam in (('br', 0.0), ('avg', 0.35)):
+    f = lam * d.spf_med + (1 - lam) * br
+    for sv in ('mich_med', 'mich_mean'):
+        g = f + (d[sv] - f).loc[TRAIN[0]:TRAIN[1]].mean()
+        e = (d[sv] - g).loc[EPI[0]:EPI[1]]
+        Q[(tag, sv)] = g
+        nm = f"{tag}_{sv[5:]}"
+        E[f'q_rmse_{nm}'] = rmse(e)
+        E[f'q_peak_{nm}'] = g.loc[EPI[0]:EPI[1]].max()
+        E[f'q_within_half_{nm}'] = int((e.abs() < 0.5).sum())
+        E[f'q_err_onset_{nm}'] = e['2021Q2']
+        E[f'q_err_2022Q3_{nm}'] = e['2022Q3']
+        E[f'q_worst_{nm}'] = e.abs().max()
+E['q_quarters'] = len(d.loc[EPI[0]:EPI[1]])
+E['q_peak_survey_mean'] = d.mich_mean.loc[EPI[0]:EPI[1]].max()
+for q in d.loc[EPI[0]:EPI[1]].index:
+    rowsq.append(dict(quarter=str(q), inflation_last_quarter=d.pi_lag[q], share=th[q],
+                      survey_median=d.mich_med[q], model=Q[('br', 'mich_med')][q],
+                      model_average=Q[('avg', 'mich_med')][q], professionals=d.spf_med[q]))
+QT = pd.DataFrame(rowsq)
+# The share that would make the formula match the survey in each quarter, where
+# last quarter's inflation is at least a point from the target.
+shift = (d.mich_med - br).loc[TRAIN[0]:TRAIN[1]].mean()
+E['q_shift'] = shift
+imp = ((d.pi_lag + shift - d.mich_med) / (d.pi_lag - 2.0)).where((d.pi_lag - 2.0).abs() >= 1.0)
+QT['implied_share'] = [imp[pd.Period(q, 'Q')] for q in QT.quarter]
+for q in ('2021Q2', '2021Q3', '2022Q3'):
+    E[f'q_implied_{q}'] = imp[q]
+for q in ('2019Q4', '2020Q4', '2021Q2', '2021Q3', '2021Q4', '2022Q2', '2022Q4', '2023Q4', '2024Q4'):
+    E[f'share_{q}'] = th[q]
+E['share_mean_1992_2019'] = th.loc['1992Q1':'2019Q4'].mean()
+E['share_mean_2012_2019'] = th.loc['2012Q1':'2019Q4'].mean()
+E['share_min_2020_on'] = th.loc['2020Q1':].min()
 EP = pd.DataFrame([dict(key=k, value=round(float(v), 3)) for k, v in E.items()])
 
 out = ROOT / 'output' / 'empirical' / 'survey_test'
 out.mkdir(parents=True, exist_ok=True)
 PT.to_csv(out / 'evidence_passthrough.csv', index=False)
 EP.to_csv(out / 'evidence_episode.csv', index=False)
+QT.round(3).to_csv(out / 'evidence_quarters.csv', index=False)
 A.to_csv(out / 'evidence_surveys.csv', index=False)
 R.to_csv(out / 'evidence_surveys_robustness.csv', index=False)
 B.to_csv(out / 'evidence_persistence.csv', index=False)
 pd.set_option('display.width', 250)
 print(A.to_string(index=False)); print(); print(R.to_string(index=False)); print(); print(B.to_string(index=False))
-print(); print(PT.to_string(index=False)); print(); print(EP.to_string(index=False))
+print(); print(PT.to_string(index=False)); print(); print(EP.to_string(index=False)); print(); print(QT.round(2).to_string(index=False))

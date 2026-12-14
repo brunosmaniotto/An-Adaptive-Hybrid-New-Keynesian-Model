@@ -161,54 +161,11 @@ for kind, sizes in (('baseline', (0, 1, 2, 3, 4, 5, 6, 8)), ('experience', (0, 2
                          loss=round(loss(r), 0), loss_alt=round(loss(r, 4.0), 0)))
 D = pd.DataFrame(rows)
 
-# ---------------------------------------------------------------- E
-# How large a shock does a policy rule survive? Proposition 1 holds the share
-# fixed. Here the share is free and starts at rest. For each response to
-# inflation, the shock is raised in steps of a quarter point until the model no
-# longer returns to the target (no converged path, or inflation not back within
-# half a point after thirty years). "fixed" repeats this with the share frozen.
-TE = 120
-STEP, CAP = 0.25, 12.0
-
-
-def survives(phi, kind, size, frozen):
-    p = dict(P); p['phi_pi'] = phi
-    e = np.zeros(TE); e[1] = size / 400.0
-    kw = dict(eu=e, rho_u=0.85) if kind == 'cost-push' else dict(er=e, rho_r=0.9)
-    lr = WindowLearner(P['k'], 0.0 if frozen else P['eta'], EPS, PS, G, REST)
-    with np.errstate(all='ignore'):
-        r = solve(p, TE, learner=lr, **kw)
-    ok = bool(r.converged and np.all(np.isfinite(r.pi)) and abs(400 * r.pi[-1] - 2.0) < 0.5)
-    return ok, float(r.theta.min())
-
-
-rows = []
-for phi in (0.0, 0.25, 0.5, 0.75, 0.9, 1.0, 1.1, 1.25, 1.5):
-    for kind in ('cost-push', 'demand'):
-        row = dict(phi_pi=phi, shock=kind)
-        for frozen in (False, True):
-            largest, share = 0.0, np.nan
-            size = STEP
-            while size <= CAP + 1e-9:
-                ok, sh = survives(phi, kind, size, frozen)
-                if not ok:
-                    break
-                largest, share = size, sh
-                size += STEP
-            tag = 'fixed' if frozen else 'free'
-            row[f'largest_shock_{tag}'] = largest
-            row[f'capped_{tag}'] = bool(largest >= CAP - 1e-9)
-            if not frozen:
-                row['lowest_share_at_largest'] = round(share, 2)
-        rows.append(row)
-Ecor = pd.DataFrame(rows)
-
 out = ROOT / 'output' / 'simulations' / 'section_3'
 out.mkdir(parents=True, exist_ok=True)
 A.to_csv(out / 'policy_wait.csv', index=False)
 B.to_csv(out / 'policy_disinflation.csv', index=False)
 C.to_csv(out / 'policy_second_shock.csv', index=False)
 D.to_csv(out / 'policy_overshoot.csv', index=False)
-Ecor.to_csv(out / 'policy_corridor.csv', index=False)
 pd.set_option('display.width', 250)
-print(A.to_string(index=False)); print(); print(B.to_string(index=False)); print(); print(C.to_string(index=False)); print(); print(D.to_string(index=False)); print(); print(Ecor.to_string(index=False))
+print(A.to_string(index=False)); print(); print(B.to_string(index=False)); print(); print(C.to_string(index=False)); print(); print(D.to_string(index=False))
