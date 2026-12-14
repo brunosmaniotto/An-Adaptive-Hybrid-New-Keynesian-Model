@@ -70,6 +70,7 @@ def main():
                 ('section_4_rebuild/time_away.py', "Time away from the target"),
                 ('section_4_rebuild/by_credibility.py', "Results by the level of credibility"),
                 ('section_4_rebuild/rational_knowledge.py', "What the rational agents know"),
+                ('section_4_rebuild/output_switching.py', "Robustness: output expectations switch too"),
                 ('section_4_rebuild/stability_map.py', "Stability map"),
                 ('section_4_rebuild/scar_length.py', "Longer memory"),
                 ('section_4_rebuild/stabilization.py', "Appendix: a rule that follows the trend"),

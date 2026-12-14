@@ -92,7 +92,7 @@ print(f"   any rule is stable once the share on target exceeds {(1 - Bs) / (1 - 
 #    parameters drawn at once; fixed seed)
 import numpy as np                                   # noqa: E402
 rng = np.random.default_rng(0)
-n_draws = n_checked = n_wrong = 0
+n_draws = n_checked = n_wrong = n_none = n_many = 0
 for _ in range(40000):
     Q = dict(beta=rng.uniform(0.95, 0.999), kappa=10 ** rng.uniform(-2.5, -0.3),
              sigma=rng.uniform(0.2, 5.0), phi_y=rng.uniform(0.0, 1.0))
@@ -103,8 +103,24 @@ for _ in range(40000):
     if abs(margin) < 1e-3:          # too close to the frontier to classify numerically
         continue
     n_checked += 1
-    stable = classify(Q, (th, 1 - th, 0.0), phi, phi_y=Q['phi_y'], lam=lam) == 'stable'
+    kind = classify(Q, (th, 1 - th, 0.0), phi, phi_y=Q['phi_y'], lam=lam)
+    stable = kind == 'stable'
     n_wrong += int(stable != (margin > 0))
+    n_none += int(kind == 'explosive')
+    n_many += int(kind == 'indeterminate')
+
+# 4b. the two cases of the reversed inequality at the calibration, under a
+#     rule with no response to inflation: no bounded solution at the lowest
+#     shares, infinitely many between those and the bound
+kinds = [classify(P, (x, 1 - x, 0.0), 0.0) for x in np.linspace(0.0, 1.0, 10001)]
+grid_th = np.linspace(0.0, 1.0, 10001)
+none_below = float(grid_th[next(i for i, kd in enumerate(kinds) if kd != 'explosive')])
+many_below = float(grid_th[next(i for i, kd in enumerate(kinds) if kd == 'stable')])
+assert kinds[0] == 'explosive' and all(kd == 'indeterminate' for x, kd in zip(grid_th, kinds) if none_below <= x < many_below)
+assert all(kd == 'stable' for x, kd in zip(grid_th, kinds) if x >= many_below)
+noy_all_many = all(classify(P, (x, 1 - x, 0.0), 0.0, phi_y=0.0) == 'indeterminate' for x in grid_th)
+print(f"4b. no response to inflation: no bounded solution below a share of {none_below:.4f}, many up to {many_below:.4f};"
+      f" without a response to output either, many at every share: {noy_all_many}")
 # 5. the solver at lambda = 1 against the closed form of the textbook model
 #    after a cost-push shock: inflation gap = A u_t with
 #    A = 1 / (1 - beta rho + kappa sigma (phi_pi - rho) / (1 - rho + sigma phi_y))
@@ -186,6 +202,8 @@ print(f"8. starting guess: {len(starts)} runs, all converged: {bool(starts.conve
 assert starts.converged.all() and starts.max_gap_points.max() < 1e-6
 
 pd.DataFrame([dict(draws=n_draws, checked=n_checked, disagreements=n_wrong,
+                   draws_none=n_none, draws_many=n_many, split_none_below=none_below,
+                   split_many_below=many_below, split_noy_all_many=noy_all_many,
                    grid_cells=len(df), grid_largest_gap=round(worst, 4),
                    band_points=round(400 * band, 2),
                    half_life=round(math.log(2) / -math.log(1 - ETA), 1),

@@ -2,6 +2,8 @@
 
 **Bruno Cittolin Smaniotto** | UC Berkeley
 
+> **Two versions live in this repository.** The text below and `REPLICATION.md` describe the thesis version (`manuscript/paper.tex`). The rebuilt paper is in `manuscript/rebuild/`, with its own pipeline (`python code/run_all.py --paper`) and its own instructions in `manuscript/rebuild/README.md`.
+
 ## Overview
 
 We develop an adaptive model of inflation expectations in which agents dynamically choose between anchoring to the central bank's target and extrapolating from recent inflation based on forecasting performance. When inflation is stable, anchored forecasts outperform and credibility remains high; when inflation deviates persistently, agents de-anchor and inflation becomes self-reinforcing. The framework provides a dynamic theory of central bank credibility in which credibility and inflation outcomes evolve together through mutual feedback. Simulations show the framework is consistent with key features of the Volcker disinflation, the missing disinflation of 2008--09, and the post-pandemic inflation surge.

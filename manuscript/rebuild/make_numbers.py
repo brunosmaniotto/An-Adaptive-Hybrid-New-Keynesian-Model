@@ -29,6 +29,14 @@ N['thetastarpct'] = f(100 * s.theta_star, 0)
 N['draws'] = f"{int(s.checked):,}".replace(',', '{,}')
 N['drawswrong'] = str(int(s.disagreements))
 N['gridcells'] = str(int(s.grid_cells))
+N['drawsall'] = f"{int(s.draws):,}".replace(',', '{,}')
+N['drawsskip'] = str(int(s.draws - s.checked))
+assert int(s.disagreements) == 0
+# the two cases of the reversed inequality under a rule with no response to inflation
+N['split.none.pct'] = f(100 * s.split_none_below, 0)
+assert 0 < s.split_none_below < s.split_many_below and abs(s.split_many_below - s.theta_star) < 2e-3
+assert bool(s.split_noy_all_many)
+assert s.draws_none > 0 and s.draws_many > 0
 
 tp = pd.read_csv(R4 / 'taylor_principle_check.csv')
 base = tp[tp.rational_share == 0.35].set_index('share_on_target')
@@ -681,6 +689,11 @@ N['cr.ratio.min'] = f(min(CR.loc[Tq].max() / CR.loc[Tq].min() for Tq in (12, 20)
 pr = pd.read_csv(R4 / 'cred_policy_by_rate.csv')
 assert pr.converged.all()
 PR = pr.set_index(['experiment', 'case', 'eta']).value
+pv = pd.read_csv(R4 / 'cred_policy_by_window_cost.csv')
+assert pv.converged.all()
+PV = pv.set_index(['experiment', 'case', 'variant']).value
+VAR = (('window 1', 'w1'), ('window 6', 'w6'), ('cost quarter', 'cq'), ('cost four times', 'c4'))
+VAR_INV = tuple((k_, v_) for v_, k_ in VAR)
 ROWS = (('wait transitory', 'share 0.92', 'Wait a year, shock gone next quarter, share 0.92', 'w.t.92', 'p'),
         ('wait transitory', 'share 0.20', 'Wait a year, shock gone next quarter, share 0.2', 'w.t.20', 'p'),
         ('wait persistent', 'share 0.92', 'Wait a year, persistent shock, share 0.92', 'w.p.92', 'p'),
@@ -711,6 +724,11 @@ for exp, case, label, key, fmt in ROWS:
         t = pct(v) if fmt == 'p' else (str(int(v)) if fmt == 'i' else f(v, fmt))
         N[f"pr.{int(round(100 * e))}.{key}"] = t
         cells.append(t)
+    for vname, vkey in VAR:
+        v = PV.loc[(exp, case, vname)]
+        t = pct(v) if fmt == 'p' else (str(int(v)) if fmt == 'i' else f(v, fmt))
+        N[f"pv.{vkey}.{key}"] = t
+        cells.append(t)
     rows.append(f"{label} & " + ' & '.join(cells) + " \\\\\n")
 (HERE / 'tab_policy_rate.tex').write_text(''.join(rows) + "\\bottomrule\n")
 for e in ET:                                    # the orderings the text relies on, at every rate
@@ -722,6 +740,94 @@ for e in ET:                                    # the orderings the text relies 
     N[f"pr.{int(round(100 * e))}.u.best"] = str(_best)
     assert 0 < _best < 8 and _ul[8] > _ul[_best] and _ul[10] > _ul[8]        # some extra tightening pays, 8 points never
     assert PR.loc[('undershoot', 'extra 8: share five years on', e)] < 0.1
+for vname, vkey in VAR:                         # and with the window and the attention cost changed
+    assert PV.loc[('wait persistent', 'share 0.92', vname)] < PV.loc[('wait persistent', 'share 0.50', vname)] < PV.loc[('wait persistent', 'share 0.20', vname)]
+    assert PV.loc[('wait transitory', 'share 0.92', vname)] < PV.loc[('wait transitory', 'share 0.20', vname)]
+    assert PV.loc[('disinflation', 'large for two years: extra loss from the next shock', vname)] < PV.loc[('disinflation', 'baseline rule: extra loss from the next shock', vname)]
+    assert PV.loc[('disinflation', 'large for two years: share five years on', vname)] > PV.loc[('disinflation', 'baseline rule: share five years on', vname)]
+    _ul = {v: PV.loc[('undershoot', f'extra {v}: loss', vname)] for v in (0, 2, 4, 6, 8, 10)}
+    _best = min(_ul, key=_ul.get)
+    N[f"pv.{vkey}.u.best"] = str(_best)
+    assert 0 < _best < 8 and _ul[8] > _ul[_best] and _ul[10] > _ul[8]
+N['pv.u.best.min'] = str(min(int(N[f"pv.{k_}.u.best"]) for _, k_ in VAR))
+N['pv.u.best.max'] = str(max(int(N[f"pv.{k_}.u.best"]) for _, k_ in VAR))
+
+# the date of the next shock
+nsd = pd.read_csv(R4 / 'cred_next_shock_date.csv')
+assert nsd.converged.all()
+NS = nsd.set_index(['policy', 'years'])
+rows = []
+for yrs in sorted(nsd.years.unique()):
+    b_, l_ = NS.loc[('baseline rule', yrs)], NS.loc[('large for two years', yrs)]
+    rows.append(f"{int(yrs)} & {b_.share_at_arrival:.2f} & {f(b_.extra_loss, 0)} & {b_.peak:.1f} & "
+                f"{l_.share_at_arrival:.2f} & {f(l_.extra_loss, 0)} & {l_.peak:.1f} \\\\\n")
+    for tag, r_ in (('base', b_), ('large', l_)):
+        N[f"ns.{tag}.{int(yrs)}.share"] = f(r_.share_at_arrival); N[f"ns.{tag}.{int(yrs)}.extra"] = f(r_.extra_loss, 0)
+    N[f"ns.gain.{int(yrs)}"] = f(b_.extra_loss - l_.extra_loss, 0)
+    assert l_.extra_loss < b_.extra_loss
+(HERE / 'tab_next_shock.tex').write_text(''.join(rows) + "\\bottomrule\n")
+_g = (nsd[nsd.policy == 'baseline rule'].set_index('years').extra_loss - nsd[nsd.policy == 'large for two years'].set_index('years').extra_loss)
+N['ns.gain.best.years'] = str(int(_g.idxmax()))
+assert _g.loc[15] < 0.05 * _g.max()             # 'gone after fifteen years'
+
+# output expectations switch too
+osw = pd.read_csv(R4 / 'output_switching.csv').set_index('variant')
+assert osw.converged.all() and osw.check_gap.max() < 1e-9
+OSV = (('inflation only', 'pi'), ('inflation and output', 'both'))
+OSR = (('Cost-push: peak', 'cost_peak', 1), ('Cost-push: lowest share', 'cost_lowest_share', 2),
+       ('Cost-push: largest fall in output', 'cost_output_low', 1),
+       ('Rise in demand: peak', 'up_peak', 1), ('Rise in demand: lowest share', 'up_lowest_share', 2),
+       ('Rise in demand: highest output gap', 'up_output_high', 1),
+       ('Fall in demand: trough', 'down_trough', 1),
+       ('Smallest rise in demand that halves the share, points', 'demand_size_half', 'i'),
+       ('Return from 10 percent after 1 year: output lost', 'return_4_cost', 2),
+       ('Return after 5 years: output lost', 'return_20_cost', 2), ('Return after 5 years: quarters', 'return_20_quarters', 'i'),
+       ('Return after 10 years: output lost', 'return_40_cost', 2),
+       ('Wait a year, shock gone next quarter, share 0.92', 'wait_transitory_92', 'p'),
+       ('Wait a year, shock gone next quarter, share 0.2', 'wait_transitory_20', 'p'),
+       ('Wait a year, persistent shock, share 0.92', 'wait_persistent_92', 'p'),
+       ('Wait a year, persistent shock, share 0.5', 'wait_persistent_50', 'p'),
+       ('Wait a year, persistent shock, share 0.2', 'wait_persistent_20', 'p'))
+rows = []
+for label, col, fmt in OSR:
+    cells = []
+    for vname, vkey in OSV:
+        v = osw.loc[vname, col]
+        v = -v if col == 'cost_output_low' else v
+        t = pct(v) if fmt == 'p' else (str(int(v)) if fmt == 'i' else f(v, fmt))
+        N[f"os.{vkey}.{col.replace('_', '.')}"] = t
+        cells.append(t)
+    rows.append(f"{label} & " + ' & '.join(cells) + " \\\\\n")
+(HERE / 'tab_output_switching.tex').write_text(''.join(rows) + "\\bottomrule\n")
+for vname, _ in OSV:
+    assert osw.loc[vname, 'wait_persistent_92'] < osw.loc[vname, 'wait_persistent_50'] < osw.loc[vname, 'wait_persistent_20']
+    assert osw.loc[vname, 'return_4_cost'] < osw.loc[vname, 'return_20_cost'] < osw.loc[vname, 'return_40_cost']
+assert osw.loc['inflation and output', 'up_lowest_share'] > 0.85         # the demand shock no longer costs credibility
+
+# the shape of the cost of time away
+N['cost.ratio.5.1'] = f(-hi.loc[20, 'baseline_cum_output'] / -hi.loc[4, 'baseline_cum_output'], 0)
+N['sac.5'] = f(-hi.loc[20, 'baseline_cum_output'] / 8.0)
+# the text sets these beside Ball's (1994) estimates, the lowest of which it quotes is 1.4
+assert -hi.loc[20, 'baseline_cum_output'] / 8.0 < 0.5 and float(N['costgone']) < 1.4
+assert 15 < -hi.loc[20, 'baseline_cum_output'] / -hi.loc[4, 'baseline_cum_output'] < 25      # 'about twenty times'
+N['epi.medianflip'] = f(0.5 / (1 - _lam))       # the median agent is on the target while (1 - lambda) theta > 1/2
+for vname, vkey in OSV:
+    N[f"os.{vkey}.demand.half"] = str(int(osw.loc[vname, 'demand_size_half']))
+    N[f"os.{vkey}.demand.half.peak"] = f(osw.loc[vname, 'demand_size_half_peak'], 1)
+assert osw.loc['inflation and output', 'demand_size_half'] > osw.loc['inflation only', 'demand_size_half']
+assert 1.75 < osw.loc['inflation and output', 'demand_size_half'] / osw.loc['inflation only', 'demand_size_half'] < 2.5   # 'about twice'
+for vname, vkey in OSV:
+    for sh in (92, 50, 20):
+        N[f"os.{vkey}.wait.persistent.{sh}.n"] = f(abs(osw.loc[vname, f'wait_persistent_{sh}']), 0)
+assert osw.loc['inflation and output', 'wait_persistent_92'] > 0
+for vkey in ('w6', 'cq'):                       # 'nobody on the target five years into the disinflation'
+    assert PV.loc[('disinflation', 'baseline rule: share five years on', dict(VAR_INV)[vkey])] < 0.01
+assert N['pv.u.best.min'] == N['pv.u.best.max']
+assert NS.loc[('baseline rule', 2)].share_at_arrival < 0.05 and NS.loc[('large for two years', 2)].share_at_arrival < 0.05
+assert NS.loc[('baseline rule', 8)].extra_loss < 1.5 * NS.loc[('large for two years', 8)].extra_loss
+assert float(N['cal.longrun']) < float(N['band'])
+assert abs(osw.loc['inflation and output', 'cost_lowest_share'] - osw.loc['inflation only', 'cost_lowest_share']) < 0.01
+assert osw.loc['inflation and output', 'return_20_cost'] > osw.loc['inflation only', 'return_20_cost']
 
 # ---------------------------------------------------------------- draft 14: 2021 to 2023 quarter by quarter
 for k, v in epi.items():
@@ -744,8 +850,14 @@ assert float(epi['q_err_onset_br_med']) > 0 > float(epi['q_err_2022Q3_br_med']) 
 assert 0.75 < float(epi['q_err_onset_br_med']) < 1.25 and float(epi['q_within_half_br_med']) > float(epi['q_quarters']) / 2   # 'a point', 'most quarters'
 assert float(epi['q_implied_2021Q2']) < float(epi['share_2021Q2']) and float(epi['q_implied_2022Q3']) > qt.set_index('quarter').share['2022Q3']
 
+import re
+used = set(re.findall(r'\\N\{([^}]*)\}', (HERE / 'paper.tex').read_text(encoding='utf-8')))
+missing = sorted(used - set(N))
+assert not missing, f"keys used in paper.tex and not defined: {missing}"
 with open(HERE / 'numbers.tex', 'w') as fh:
-    fh.write("% generated by make_numbers.py; do not edit\n")
-    for k, v in sorted(N.items()):
-        fh.write(f"\\expandafter\\def\\csname num@{k}\\endcsname{{{v}}}\n")
-print(f"{len(N)} numbers written")
+    fh.write("% generated by make_numbers.py; do not edit\n% holds the keys that paper.tex uses; every key computed is in numbers_all.csv\n")
+    for k in sorted(used):
+        fh.write(f"\\expandafter\\def\\csname num@{k}\\endcsname{{{N[k]}}}\n")
+pd.DataFrame(sorted(N.items()), columns=['key', 'value']).assign(used=lambda d_: d_.key.isin(used)).to_csv(
+    HERE / 'numbers_all.csv', index=False)
+print(f"{len(used)} numbers written to numbers.tex ({len(N)} computed, in numbers_all.csv)")

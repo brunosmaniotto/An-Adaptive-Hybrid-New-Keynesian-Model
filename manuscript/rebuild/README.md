@@ -2,7 +2,7 @@
 
 `paper.tex` is the rebuilt paper: eight sections and six appendices (solution method, the attention cost, sensitivity, what the rational agents know, a rule that follows the trend, proof of the proposition). The thesis version stays untouched in `manuscript/paper.tex`.
 
-No result is typed in the text. `make_numbers.py` writes `numbers.tex` and the table bodies (`tab_*.tex`) from the files under `output/simulations/` and `output/empirical/survey_test/`, and the text refers to them with `\N{key}`. An unknown key stops LaTeX. `make_figures.py` draws the six figures from the same files.
+No result is typed in the text. `numbers.tex` holds only the keys that `paper.tex` uses, and `numbers_all.csv` lists every key computed, with a flag for use. A key that the text uses and the script does not define stops `make_numbers.py`. `make_numbers.py` writes `numbers.tex` and the table bodies (`tab_*.tex`) from the files under `output/simulations/` and `output/empirical/survey_test/`, and the text refers to them with `\N{key}`. An unknown key stops LaTeX. `make_figures.py` draws the six figures from the same files.
 
 Build, from the project root (about ten minutes):
 
@@ -21,8 +21,9 @@ What runs for the paper:
 | `code/simulations/section_4_rebuild/analytics_check.py` | Section 3 closed forms; checks of the solver (textbook closed form, order of the share's response near the steady state, starting guess); Proposition 1 against a root count |
 | `code/simulations/section_4_rebuild/second_resting_point.py` | Section 3.4: the second steady states under a rule that violates the Taylor principle (closed form, local type, largest miss with a path back), Figure 2, and their sensitivity in Appendix C |
 | `code/simulations/section_4_rebuild/time_away.py` | Tables 2 and 4, Figure 1, appendix on the trend rule |
-| `code/simulations/section_4_rebuild/by_credibility.py` | Results by the level of credibility: cost of the return by years and by share at three reconsideration rates (Table 3, Figure 2); waiting a year by shock and credibility, and after an inflation (Section 5.1, Tables 11 to 13, Figure 5); the policy experiments by reconsideration rate (Appendix C) |
+| `code/simulations/section_4_rebuild/by_credibility.py` | Results by the level of credibility: cost of the return by years and by share at three reconsideration rates (Table 3, Figure 2); waiting a year by shock and credibility, and after an inflation (Section 5.1, Tables 11 to 13, Figure 5); the policy experiments by reconsideration rate, window and attention cost (Appendix C); the next shock by its date of arrival (Section 5.2) |
 | `code/simulations/section_4_rebuild/rational_knowledge.py` | Three versions of the rational agents (naive, know the others, know the switching): Section 4.5 and Appendix D |
+| `code/simulations/section_4_rebuild/output_switching.py` with `code/models/both_switch.py` | Appendix C: the version in which the boundedly rational agents use their rule for output as well. A separate module, checked against the solver with the change switched off |
 | `code/simulations/section_4_rebuild/stability_map.py`, `stabilization.py` | Appendix on the trend rule |
 | `code/simulations/section_4_rebuild/scar_length.py` | Section 6, longer memory |
 | `code/simulations/section_3/episodes.py` | Section 4 (textbook, fixed share, rule switching; rational shares) |

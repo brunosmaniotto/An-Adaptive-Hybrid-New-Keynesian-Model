@@ -13,7 +13,8 @@ B. The cost of bringing inflation back from 10 percent after T quarters there,
    A second run starts every economy from the same share on the target, with
    inflation at 10 percent, so that the rate is the only difference.
 
-C. The policy tables of Section 5 at three rates of reconsideration.
+C. The policy tables of Section 5 at three rates of reconsideration, and with
+   the window and the attention cost changed.
 
 D. Waiting a year on a rise in demand, by size, persistence and credibility.
 
@@ -22,6 +23,8 @@ E. When the option to wait comes back. Inflation has been at 10 percent for
    same cost-push shock arrives s quarters after the start of the return, and
    the central bank either follows its rule or leaves inflation out of it for
    a year. What waiting adds to the loss, by s.
+
+F. The disinflation of Section 5 with the next shock arriving at other dates.
 
 Run from the project root:
     python code/simulations/section_4_rebuild/by_credibility.py
@@ -113,52 +116,76 @@ for eta in ETAS:
 B2 = pd.DataFrame(rows)
 assert B2.converged.all()
 
-# ---------------------------------------------------------------- C
 def start(eta, quarters=40):
+    """Baseline learner after the stated number of quarters at 10 percent."""
     lr = WindowLearner(P['k'], eta, EPS, PS, G, REST); lr.seed(PS)
     for _ in range(quarters):
         lr.update(0.025)
     return lr
 
 
-rows = []
-for eta in ETAS:
+# ---------------------------------------------------------------- C
+def policy_block(tag, k=None, eta=None, eps_scale=1.0):
+    """The policy experiments of Section 5 with one behavioural parameter changed.
+    gamma * epsilon is held fixed, so the resting share is the same."""
+    k = P['k'] if k is None else k
+    eta = P['eta'] if eta is None else eta
+    eps = EPS * eps_scale
+    gam = G * EPS / eps
+
+    def mk(th0=REST, quarters=0):
+        lr = WindowLearner(k, eta, eps, PS, gam, th0); lr.seed(PS)
+        for _ in range(quarters):
+            lr.update(0.025)
+        return lr
+
+    rows = []
+
+    def add(experiment, case, value, unit, ok):
+        rows.append(dict(variant=tag, eta=eta, k=k, eps_scale=eps_scale, experiment=experiment, case=case,
+                         converged=ok, value=value, unit=unit))
     # waiting, two-point shock
     for shock, rho in (('transitory', 0.0), ('persistent', 0.85)):
         for th0 in (REST, 0.5, 0.2):
-            res = {n: wait_run(2.0, rho, th0, n, eta=eta) for n in (0, 4)}
-            rows.append(dict(eta=eta, experiment=f'wait {shock}', case=f'share {th0:.2f}',
-                             converged=all(r.converged for r in res.values()),
-                             value=100 * (loss(res[4]) / loss(res[0]) - 1), unit='change in loss, percent'))
+            res = {}
+            for n in (0, 4):
+                eu = np.zeros(T); eu[1] = 0.005
+                path = None if n == 0 else [0.0] * (n + 1) + [P['phi_pi']] * (T - n - 1)
+                res[n] = solve(dict(P), T, eu=eu, rho_u=rho, learner=mk(th0), phi_pi_path=path)
+            add(f'wait {shock}', f'share {th0:.2f}', 100 * (loss(res[4]) / loss(res[0]) - 1),
+                'change in loss, percent', all(r.converged for r in res.values()))
     # what a sharp tightening leaves five years on, and what the next shock then costs
     for name, path in (('baseline rule', [1.5] * T), ('large for two years', [3.5] * 9 + [1.5] * (T - 9))):
-        r0 = solve(dict(P), T, learner=start(eta), pi0=0.025, seed=False, phi_pi_path=path)
+        r0 = solve(dict(P), T, learner=mk(quarters=40), pi0=0.025, seed=False, phi_pi_path=path)
         eu = np.zeros(T); eu[20] = 0.005
-        r1 = solve(dict(P), T, eu=eu, rho_u=0.85, learner=start(eta), pi0=0.025, seed=False, phi_pi_path=path)
+        r1 = solve(dict(P), T, eu=eu, rho_u=0.85, learner=mk(quarters=40), pi0=0.025, seed=False, phi_pi_path=path)
         ok = r0.converged and r1.converged
-        rows.append(dict(eta=eta, experiment='disinflation', case=f'{name}: share five years on',
-                         converged=ok, value=r0.theta[19], unit='share'))
-        rows.append(dict(eta=eta, experiment='disinflation', case=f'{name}: extra loss from the next shock',
-                         converged=ok, value=loss(r1) - loss(r0), unit='loss'))
-        rows.append(dict(eta=eta, experiment='disinflation', case=f'{name}: output lost',
-                         converged=ok, value=-100 * r0.y[1:].sum() / 4, unit='percent of a year'))
+        add('disinflation', f'{name}: share five years on', r0.theta[19], 'share', ok)
+        add('disinflation', f'{name}: extra loss from the next shock', loss(r1) - loss(r0), 'loss', ok)
+        add('disinflation', f'{name}: output lost', -100 * r0.y[1:].sum() / 4, 'percent of a year', ok)
     # taking inflation below the target
     for v in (0, 2, 4, 6, 8, 10):
         ev = np.zeros(160); ev[1] = v / 400.0
-        r = solve(dict(P), 160, ev=ev, rho_v=0.9, learner=start(eta), pi0=0.025, seed=False)
+        r = solve(dict(P), 160, ev=ev, rho_v=0.9, learner=mk(quarters=40), pi0=0.025, seed=False)
         a = 400 * r.pi
-        rows.append(dict(eta=eta, experiment='undershoot', case=f'extra {v}: quarters below 1.5',
-                         converged=r.converged, value=int((a[1:] < 1.5).sum()), unit='quarters'))
-        rows.append(dict(eta=eta, experiment='undershoot', case=f'extra {v}: share five years on',
-                         converged=r.converged, value=r.theta[20], unit='share'))
-        rows.append(dict(eta=eta, experiment='undershoot', case=f'extra {v}: loss',
-                         converged=r.converged, value=loss(r), unit='loss'))
-        rows.append(dict(eta=eta, experiment='undershoot', case=f'extra {v}: lowest inflation',
-                         converged=r.converged, value=a[1:].min(), unit='percent'))
         away = np.where(abs(a[1:] - 2.0) >= 0.5)[0]
-        rows.append(dict(eta=eta, experiment='undershoot', case=f'extra {v}: quarters back',
-                         converged=r.converged, value=int(away[-1] + 2) if len(away) else 1, unit='quarters'))
+        add('undershoot', f'extra {v}: quarters below 1.5', int((a[1:] < 1.5).sum()), 'quarters', r.converged)
+        add('undershoot', f'extra {v}: share five years on', r.theta[20], 'share', r.converged)
+        add('undershoot', f'extra {v}: loss', loss(r), 'loss', r.converged)
+        add('undershoot', f'extra {v}: lowest inflation', a[1:].min(), 'percent', r.converged)
+        add('undershoot', f'extra {v}: quarters back', int(away[-1] + 2) if len(away) else 1, 'quarters', r.converged)
+    return rows
+
+
+rows = []
+for eta in ETAS:
+    rows += policy_block(f'eta {eta:.2f}', eta=eta)
 C = pd.DataFrame(rows)
+rows = []
+for tag, kw in (('window 1', dict(k=1)), ('window 6', dict(k=6)), ('cost quarter', dict(eps_scale=0.25)),
+                ('cost four times', dict(eps_scale=4.0))):
+    rows += policy_block(tag, **kw)
+C2 = pd.DataFrame(rows)
 
 # ---------------------------------------------------------------- D
 def wait_demand(size, rho, th0, n, lam=None):
@@ -207,6 +234,30 @@ for rho, tag in ((0.0, 'transitory'), (0.5, 'half'), (0.85, 'persistent')):
                          peak_rule=400 * res[0].pi[s0:].max(), peak_wait=400 * res[4].pi[s0:].max()))
 E = pd.DataFrame(rows)
 
+# ---------------------------------------------------------------- F
+# The date of the next shock. Section 5 lets it arrive five years into the
+# disinflation from ten years at 10 percent. Here it arrives after 2 to 15.
+def start40():
+    lr = WindowLearner(P['k'], P['eta'], EPS, PS, G, REST); lr.seed(PS)
+    for _ in range(40):
+        lr.update(0.025)
+    return lr
+
+
+TF = 200
+rows = []
+for name, path in (('baseline rule', [1.5] * TF), ('large for two years', [3.5] * 9 + [1.5] * (TF - 9))):
+    r0 = solve(dict(P), TF, learner=start40(), pi0=0.025, seed=False, phi_pi_path=path)
+    for yrs in (2, 3, 5, 8, 10, 15):
+        q = 4 * yrs
+        eu = np.zeros(TF); eu[q] = 0.005
+        r1 = solve(dict(P), TF, eu=eu, rho_u=0.85, learner=start40(), pi0=0.025, seed=False, phi_pi_path=path)
+        rows.append(dict(policy=name, years=yrs, converged=r0.converged and r1.converged,
+                         share_at_arrival=r0.theta[q - 1], inflation_at_arrival=400 * r0.pi[q - 1],
+                         extra_loss=loss(r1) - loss(r0), peak=400 * r1.pi[q:].max()))
+F = pd.DataFrame(rows)
+assert F.converged.all()
+
 out = ROOT / 'output' / 'simulations' / 'section_4_rebuild'
 out.mkdir(parents=True, exist_ok=True)
 A.to_csv(out / 'cred_wait_grid.csv', index=False)
@@ -215,6 +266,8 @@ B2.to_csv(out / 'cred_cost_by_share.csv', index=False)
 D.to_csv(out / 'cred_wait_demand.csv', index=False)
 E.to_csv(out / 'cred_wait_after_inflation.csv', index=False)
 C.to_csv(out / 'cred_policy_by_rate.csv', index=False)
+C2.to_csv(out / 'cred_policy_by_window_cost.csv', index=False)
+F.to_csv(out / 'cred_next_shock_date.csv', index=False)
 pd.set_option('display.width', 220); pd.set_option('display.max_rows', 400)
 print(A[A.model != 'frozen'].round(2).to_string(index=False))
 print(B.round(2).to_string(index=False))
@@ -222,4 +275,7 @@ print(B2.pivot(index='share_left', columns='eta', values='output_cost').round(2)
 print(D.round(2).to_string(index=False))
 print(E.round(2).to_string(index=False))
 print(C.pivot_table(index=['experiment', 'case'], columns='eta', values='value', sort=False).round(2).to_string())
+print(C2.pivot_table(index=['experiment', 'case'], columns='variant', values='value', sort=False).round(2).to_string())
+print('not converged (C2):', C2[~C2.converged][['variant', 'experiment', 'case']].to_string(index=False) if (~C2.converged).any() else 'none')
+print(F.round(2).to_string(index=False))
 print('not converged:', C[~C.converged][['eta', 'experiment', 'case']].to_string(index=False) if (~C.converged).any() else 'none')
