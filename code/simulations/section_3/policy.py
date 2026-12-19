@@ -101,7 +101,10 @@ for name, path in POLICIES:
                          output_lost=round(-100 * r.y[1:].sum() / 4, 2),
                          trough=round(100 * r.y.min(), 2),
                          quarters_to_half_share=next((t for t in range(T) if r.theta[t] > 0.5), None),
-                         loss=round(loss(r), 0), loss_alt=round(loss(r, 4.0), 0)))
+                         loss=round(loss(r), 0), loss_alt=round(loss(r, 4.0), 0),
+                         # the two parts of the loss, for the weight on output at which a ranking turns
+                         infl_part=float(((400 * (r.pi[1:] - PS)) ** 2).sum()),
+                         out_part=float(((100 * r.y[1:]) ** 2).sum())))
 B = pd.DataFrame(rows)
 
 # ---------------------------------------------------------------- C

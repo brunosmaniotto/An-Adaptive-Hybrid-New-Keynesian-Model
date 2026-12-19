@@ -18,11 +18,12 @@ C. The policy tables of Section 5 at three rates of reconsideration, and with
 
 D. Waiting a year on a rise in demand, by size, persistence and credibility.
 
-E. When the option to wait comes back. Inflation has been at 10 percent for
+E. When the room to wait comes back. Inflation has been at 10 percent for
    five years and the central bank brings it down with its usual rule. The
    same cost-push shock arrives s quarters after the start of the return, and
    the central bank either follows its rule or leaves inflation out of it for
-   a year. What waiting adds to the loss, by s.
+   a year. What waiting adds to the loss, by s, with the share free and with
+   the share held from the quarter of the shock at its value on arrival.
 
 F. The disinflation of Section 5 with the next shock arriving at other dates.
 
@@ -52,6 +53,26 @@ def loss(r, w=0.25):
     return float(((400 * (r.pi[1:] - PS)) ** 2).sum() + w * ((100 * r.y[1:]) ** 2).sum())
 
 
+def parts(pi, y):
+    """The two parts of the loss: squared inflation gaps and squared output gaps."""
+    return float(((400 * (pi - PS)) ** 2).sum()), float(((100 * y) ** 2).sum())
+
+
+def turning_weight(d_infl, d_out):
+    """Weight on output above which the second of two policies has the lower loss,
+    when it has more of the inflation part (d_infl > 0) and less of the output
+    part (d_out < 0). The loss is the inflation part plus the weight times the
+    output part, so the difference is linear in the weight and changes sign once.
+    inf: the second policy has more of both parts, so no weight favours it.
+    0: it has less of both parts."""
+    if d_infl > 0 and d_out >= 0:
+        return math.inf
+    if d_infl <= 0 and d_out <= 0:
+        return 0.0
+    assert d_infl > 0 > d_out, (d_infl, d_out)
+    return -d_infl / d_out
+
+
 def wait_run(size, rho, th0, n, eta=None, frozen=False, lam=None):
     p = dict(P)
     if lam is not None:
@@ -72,9 +93,13 @@ for rho in (0.0, 0.5, 0.85):
                                ('frozen', 0.2, dict(frozen=True)), ('textbook', REST, dict(lam=1.0))):
             res = {n: wait_run(size, rho, th0, n, **kw) for n in (0, 4, 8)}
             la = loss(res[0])
+            pt = {n: parts(res[n].pi[1:], res[n].y[1:]) for n in res}
             rows.append(dict(persistence=rho, size_points=size, model=model, share0=round(th0, 2),
                              converged=all(r.converged for r in res.values()),
                              loss_rule=la, extra_wait4=loss(res[4]) - la, extra_wait8=loss(res[8]) - la,
+                             d_infl_wait4=pt[4][0] - pt[0][0], d_out_wait4=pt[4][1] - pt[0][1],
+                             turn_wait4=turning_weight(pt[4][0] - pt[0][0], pt[4][1] - pt[0][1]),
+                             turn_wait8=turning_weight(pt[8][0] - pt[0][0], pt[8][1] - pt[0][1]),
                              pct_wait4=100 * (loss(res[4]) / la - 1), pct_wait8=100 * (loss(res[8]) / la - 1),
                              pct_wait4_alt=100 * (loss(res[4], 4.0) / loss(res[0], 4.0) - 1),
                              inflation_after_year_rule=400 * res[0].pi[5],
@@ -215,24 +240,64 @@ for rho in (0.5, 0.9):
 D = pd.DataFrame(rows)
 
 # ---------------------------------------------------------------- E
+# The wait is decided when the shock arrives. The economy follows the baseline
+# path up to the quarter before, and the shock and the year without a response
+# to inflation become known together. (Passing the whole path of the policy
+# coefficient to one call of solve() would announce the wait from the first
+# quarter, and the rational agents would act on it years ahead.)
 TE = 200
 rows = []
 base = solve(dict(P), TE, learner=start(P['eta'], 20), pi0=0.025, seed=False)
+
+
+def at_arrival(s0):
+    """Learner as it stands at the end of quarter s0 - 1 of the baseline path."""
+    lr = start(P['eta'], 20)
+    for x in base.pi[1:s0]:
+        lr.update(x)
+    return lr
+
+
+restart_gap = 0.0
 for rho, tag in ((0.0, 'transitory'), (0.5, 'half'), (0.85, 'persistent')):
     for s0 in (4, 8, 12, 16, 20, 28, 40, 60, 80):
+        n_left = TE - s0 + 1
         res = {}
         for n in (0, 4):
-            eu = np.zeros(TE); eu[s0] = 0.005
-            path = None if n == 0 else [P['phi_pi']] * s0 + [0.0] * n + [P['phi_pi']] * (TE - s0 - n)
-            res[n] = solve(dict(P), TE, eu=eu, rho_u=rho, learner=start(P['eta'], 20), pi0=0.025,
+            eu = np.zeros(n_left); eu[1] = 0.005
+            path = None if n == 0 else [0.0] * (n + 1) + [P['phi_pi']] * (n_left - n - 1)
+            res[n] = solve(dict(P), n_left, eu=eu, rho_u=rho, learner=at_arrival(s0), pi0=base.pi[s0 - 1],
                            seed=False, phi_pi_path=path)
-        shock_cost = loss(res[0]) - loss(base)
+        # the restart reproduces a single run in which the shock is a surprise at s0
+        eu = np.zeros(TE); eu[s0] = 0.005
+        one = solve(dict(P), TE, eu=eu, rho_u=rho, learner=start(P['eta'], 20), pi0=0.025, seed=False)
+        restart_gap = max(restart_gap, float(np.abs(one.pi[s0:] - res[0].pi[1:]).max()),
+                          float(np.abs(one.theta[s0:] - res[0].theta[1:]).max()))
+        base_loss = float(((400 * (base.pi[s0:] - PS)) ** 2).sum() + 0.25 * ((100 * base.y[s0:]) ** 2).sum())
+        shock_cost = loss(res[0]) - base_loss
+        pt = {n: parts(res[n].pi[1:], res[n].y[1:]) for n in res}
+        # the same three runs with the share held, from the quarter of the shock, at its value on arrival
+        fz = {}
+        for key, size, n in (('none', 0.0, 0), ('rule', 0.005, 0), ('wait', 0.005, 4)):
+            eu = np.zeros(n_left); eu[1] = size
+            path = None if n == 0 else [0.0] * (n + 1) + [P['phi_pi']] * (n_left - n - 1)
+            lr = at_arrival(s0); lr.eta = 0.0
+            fz[key] = solve(dict(P), n_left, eu=eu, rho_u=rho, learner=lr, pi0=base.pi[s0 - 1], seed=False,
+                            phi_pi_path=path)
+            assert float(np.abs(fz[key].theta[1:] - base.theta[s0 - 1]).max()) < 1e-12
+        res['fz_none'], res['fz_rule'], res['fz_wait'] = fz['none'], fz['rule'], fz['wait']
         rows.append(dict(shock=tag, quarters_since_start=s0, converged=all(r.converged for r in res.values()),
                          share_at_arrival=base.theta[s0 - 1], inflation_at_arrival=400 * base.pi[s0 - 1],
                          cost_of_shock=shock_cost, extra_wait4=loss(res[4]) - loss(res[0]),
                          pct_of_shock_cost=100 * (loss(res[4]) - loss(res[0])) / shock_cost,
-                         peak_rule=400 * res[0].pi[s0:].max(), peak_wait=400 * res[4].pi[s0:].max()))
+                         peak_rule=400 * res[0].pi[1:].max(), peak_wait=400 * res[4].pi[1:].max(),
+                         d_infl_wait4=pt[4][0] - pt[0][0], d_out_wait4=pt[4][1] - pt[0][1],
+                         turn_wait4=turning_weight(pt[4][0] - pt[0][0], pt[4][1] - pt[0][1]),
+                         cost_of_shock_frozen=loss(fz['rule']) - loss(fz['none']),
+                         pct_of_shock_cost_frozen=100 * (loss(fz['wait']) - loss(fz['rule'])) / (loss(fz['rule']) - loss(fz['none'])),
+                         restart_gap=restart_gap))
 E = pd.DataFrame(rows)
+assert restart_gap < 1e-8, restart_gap
 
 # ---------------------------------------------------------------- F
 # The date of the next shock. Section 5 lets it arrive five years into the
@@ -246,17 +311,32 @@ def start40():
 
 TF = 200
 rows = []
+total = {}                # the two parts of the total loss, disinflation and shock, by policy and date (0: no shock)
 for name, path in (('baseline rule', [1.5] * TF), ('large for two years', [3.5] * 9 + [1.5] * (TF - 9))):
     r0 = solve(dict(P), TF, learner=start40(), pi0=0.025, seed=False, phi_pi_path=path)
-    for yrs in (2, 3, 5, 8, 10, 15):
+    total[(name, 0)] = parts(r0.pi[1:], r0.y[1:])
+    for yrs in (2, 3, 4, 5, 6, 7, 8, 10, 15):
         q = 4 * yrs
         eu = np.zeros(TF); eu[q] = 0.005
         r1 = solve(dict(P), TF, eu=eu, rho_u=0.85, learner=start40(), pi0=0.025, seed=False, phi_pi_path=path)
+        total[(name, yrs)] = parts(r1.pi[1:], r1.y[1:])
         rows.append(dict(policy=name, years=yrs, converged=r0.converged and r1.converged,
                          share_at_arrival=r0.theta[q - 1], inflation_at_arrival=400 * r0.pi[q - 1],
                          extra_loss=loss(r1) - loss(r0), peak=400 * r1.pi[q:].max()))
 F = pd.DataFrame(rows)
 assert F.converged.all()
+
+# The weight on output below which the large response has the lower total loss.
+# It has less of the inflation part. Where it also has less of the output part
+# it wins at every weight (inf).
+rows = []
+for yrs in (0, 2, 3, 4, 5, 6, 7, 8, 10, 15):
+    (ab, bb), (al, bl) = total[('baseline rule', yrs)], total[('large for two years', yrs)]
+    assert al < ab, yrs
+    rows.append(dict(next_shock_year=yrs, infl_part_baseline=ab, out_part_baseline=bb,
+                     infl_part_large=al, out_part_large=bl,
+                     sharp_wins_below=math.inf if bl <= bb else (ab - al) / (bl - bb)))
+F2 = pd.DataFrame(rows)
 
 out = ROOT / 'output' / 'simulations' / 'section_4_rebuild'
 out.mkdir(parents=True, exist_ok=True)
@@ -268,6 +348,7 @@ E.to_csv(out / 'cred_wait_after_inflation.csv', index=False)
 C.to_csv(out / 'cred_policy_by_rate.csv', index=False)
 C2.to_csv(out / 'cred_policy_by_window_cost.csv', index=False)
 F.to_csv(out / 'cred_next_shock_date.csv', index=False)
+F2.to_csv(out / 'cred_sharp_turning_weight.csv', index=False)
 pd.set_option('display.width', 220); pd.set_option('display.max_rows', 400)
 print(A[A.model != 'frozen'].round(2).to_string(index=False))
 print(B.round(2).to_string(index=False))
@@ -278,4 +359,5 @@ print(C.pivot_table(index=['experiment', 'case'], columns='eta', values='value',
 print(C2.pivot_table(index=['experiment', 'case'], columns='variant', values='value', sort=False).round(2).to_string())
 print('not converged (C2):', C2[~C2.converged][['variant', 'experiment', 'case']].to_string(index=False) if (~C2.converged).any() else 'none')
 print(F.round(2).to_string(index=False))
+print(F2.round(2).to_string(index=False))
 print('not converged:', C[~C.converged][['eta', 'experiment', 'case']].to_string(index=False) if (~C.converged).any() else 'none')
