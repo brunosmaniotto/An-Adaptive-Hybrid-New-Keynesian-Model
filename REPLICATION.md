@@ -1,5 +1,7 @@
 # Replication Guide
 
+> **Two versions live in this repository.** This guide describes the thesis version (`manuscript/paper.tex`). The rebuilt paper is in `manuscript/rebuild/`, with its own pipeline (`python code/run_all.py --paper`) and its own instructions in `manuscript/rebuild/README.md`.
+
 ## An Adaptive-Hybrid New-Keynesian Model
 
 **Author:** Bruno Cittolin Smaniotto
