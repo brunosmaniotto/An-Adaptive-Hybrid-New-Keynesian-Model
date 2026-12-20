@@ -74,6 +74,7 @@ def main():
                 ('section_4_rebuild/other_paths.py', "Check: is the path back to the target the only one"),
                 ('section_4_rebuild/knowledge_policy.py', "Section 5 without foresight of the switching"),
                 ('section_4_rebuild/structural.py', "One parameter of the textbook block changed at a time"),
+                ('section_4_rebuild/repeated_shocks.py', "A new shock every quarter"),
                 ('section_4_rebuild/stability_map.py', "Stability map"),
                 ('section_4_rebuild/scar_length.py', "Longer memory"),
                 ('section_4_rebuild/stabilization.py', "Appendix: a rule that follows the trend"),

@@ -1023,6 +1023,17 @@ for k, v in epi.items():
         N['epi.' + k.replace('_', '.')] = f(abs(v), 1)
     if k.startswith('q_peak'):
         N['epi.' + k.replace('_', '.')] = f(v, 1)
+# draft 25: the same comparison with a constant share
+assert f(epi.q_const_rest) == N['thetarest'] and f(epi.q_const_mean) == N['epi.share.mean.1992.2019']
+# the rule beats the resting share and loses to the learner's earlier average
+assert epi.q_rmse_const_mean < epi.q_rmse_br_med < epi.q_rmse_const_rest
+assert epi.q_const_beat_connected == 1.0
+assert epi.q_const_beat_low < epi.q_const_mean < epi.q_const_beat_high < epi.q_const_rest
+assert epi.q_const_beat_low <= epi.q_const_best <= epi.q_const_beat_high
+assert abs(epi.q_rmse_const_mean_avg - epi.q_rmse_avg_med) < 0.02        # 'level' with professionals
+assert epi.train_rmse_const_rest < epi.train_rmse_const_mean < epi.train_rmse_rule   # 'no better before 2020 either'
+assert 0.25 < 1 - epi.q_const_best < 0.40 and 0.25 < 1 - epi.q_const_mean < 0.40      # 'about a third'
+N['epi.q.rmse.const.rest.avg'] = f(epi.q_rmse_const_rest_avg)
 qt = pd.read_csv(RE / 'evidence_quarters.csv')
 rows = []
 for r in qt.itertuples():
@@ -1255,6 +1266,23 @@ _ts = st[st.parameter == 'kappa'].set_index('value').theta_star
 assert _ts.is_monotonic_increasing and _ts[0.01] < _b.theta_star < _ts[0.05] and _ts[0.3] > 1
 N['sl.ts.05'] = f(_ts[0.05]); N['sl.ts.13'] = f(_ts[0.1275])
 N['sl.limit'] = f(_b.slope_limit_at_rest)
+# draft 24: what moves the level of the cost of disinflation (output lost for each point
+# of inflation removed after five years at 10 percent, as sac.5)
+_sac = st.cost_20 / 8.0
+assert f(_sac.iloc[0]) == N['sac.5']
+_rng = {}
+for _par in st.parameter.unique():
+    if _par == 'baseline':
+        continue
+    _v = list(_sac[st.parameter == _par]) + [_sac.iloc[0]]
+    _rng[_par] = max(_v) - min(_v)
+assert max(_rng, key=_rng.get) == 'lambda_fire'                  # 'moves most with the rational share'
+_sl = st[st.parameter == 'lambda_fire'].set_index('value').cost_20 / 8.0
+_sk = st[st.parameter == 'kappa'].set_index('value').cost_20 / 8.0
+assert _sl[0.0] > _sl[0.2] > _sac.iloc[0] > _sl[0.6]              # falls as the rational share rises
+assert _sk[0.01] > _sac.iloc[0] > _sk[0.05] > _sk[0.1275] > _sk[0.3]   # a steeper curve lowers it
+N['st.sac.lam0'] = f(_sl[0.0]); N['st.sac.lam60'] = f(_sl[0.6])
+N['st.sac.k01'] = f(_sk[0.01]); N['st.sac.k13'] = f(_sk[0.1275])
 assert _ts[0.1275] < float(s.share_at_rest) and 0.1275 < _b.slope_limit_at_rest < 0.3
 N['st.ratio.min'] = f(st.ratio_20_4.min(), 1); N['st.ratio.max'] = f(st.ratio_20_4.max(), 0)
 N['st.dshare.min'] = f(st.demand_lowest_share.min()); N['st.dshare.max'] = f(st.demand_lowest_share.max())
@@ -1270,6 +1298,102 @@ N['st.elast.value'] = f(_e.value, 1); N['st.elast.ratio'] = f(_e.ratio_20_4, 0)
 N['st.elast.c1.times'] = ['no', 'one', 'two', 'three', 'four'][int(round(_e.cost_4 / _b.cost_4))]; assert abs(_e.cost_4 / _b.cost_4 - 3) < 0.2
 N['st.elast.wait.92'] = pct(_e.pct_wait4_92); N['st.elast.wait.50'] = pct(_e.pct_wait4_50).lstrip('+')
 assert abs(_e.pct_wait4_92 - _b.pct_wait4_92) < 1 and _e.pct_wait4_50 > 30
+
+# ---------------------------------------------------------------- draft 26
+# A new shock every quarter (repeated_shocks.py)
+rs = pd.read_csv(R4 / 'repeated_shocks.csv').set_index('row')
+_yd = pd.read_csv(R4 / 'repeated_shocks_yardstick.csv').iloc[0]
+_MAIN = ['pass_1', 'pass_2', 'pers_025', 'pers_05', 'pers_1', 'dem_05', 'dem_1', 'dem_15', 'mix']
+assert (rs.n_failed == 0).all() and (rs.loc[_MAIN, 'n_failed_fixed'] == 0).all()      # every quarter converged
+assert (rs.quarters == rs.runs * 1000).all() and rs.runs.nunique() == 1
+assert f(rs.theta_star.iloc[0], 3) == f(float(s.theta_star), 3)
+N['rs.runs'] = str(int(rs.runs.iloc[0])); N['rs.quarters'] = '1{,}000'
+N['rs.burn'] = str(int(rs.burn.iloc[0]))
+
+
+def _p(x):                       # a fraction of quarters as percent
+    return f(100 * x, 1 if 100 * x < 9.95 else 0)
+
+
+def _c(x):                       # spells per century
+    return f(x, 1 if x < 9.95 else 0)
+
+
+_GRP = (('Cost-push shocks that are gone next quarter', ('pass_1', 'pass_2'), 'size_costpush'),
+        ('Cost-push shocks with persistence 0.5', ('pers_025', 'pers_05', 'pers_1'), 'size_costpush'),
+        ('Natural-rate shocks with persistence 0.9', ('dem_05', 'dem_1', 'dem_15'), 'size_natural'),
+        ('Both, at the yardstick sizes', ('mix',), None))
+rows = []
+for head, keys, col in _GRP:
+    rows.append(("\\addlinespace\n" if rows else "") + f"\\multicolumn{{9}}{{l}}{{\\emph{{{head}}}}} \\\\\n")
+    for k_ in keys:
+        r = rs.loc[k_]
+        lab = f"\\quad {r[col]:g}" if col else f"\\quad {r.size_costpush:g} and {r.size_natural:g}"
+        some = r.spells_half_per_century > 0
+        rows.append(f"{lab} & {f(r.sd_pi)} & {f(r.sd_pi_fixed)} & {f(r.share_mean)} & {_p(r.below_half)} & {_p(r.below_star)} & "
+                    f"{_c(r.spells_half_per_century)} & {f(r.spell_half_mean, 0) if some else '--'} & "
+                    f"{int(r.spell_half_max) if some else '--'} \\\\\n")
+        t_ = 'rs.' + k_.replace('_', '')
+        N[t_ + '.sd'] = f(r.sd_pi); N[t_ + '.sdfix'] = f(r.sd_pi_fixed); N[t_ + '.share'] = f(r.share_mean)
+        N[t_ + '.half'] = _p(r.below_half); N[t_ + '.star'] = _p(r.below_star)
+        N[t_ + '.n'] = _c(r.spells_half_per_century); N[t_ + '.len'] = f(r.spell_half_mean, 0)
+        N[t_ + '.max'] = str(int(r.spell_half_max)); N[t_ + '.ac'] = f(r.ac_pi); N[t_ + '.acfix'] = f(r.ac_pi_fixed)
+        N[t_ + '.amp'] = f(100 * (r.sd_pi / r.sd_pi_fixed - 1), 0); N[t_ + '.times'] = f(r.sd_pi / r.sd_pi_fixed, 1)
+        N[t_ + '.sdy'] = f(r.sd_y, 1); N[t_ + '.sdyfix'] = f(r.sd_y_fixed, 1)
+(HERE / 'tab_repeated.tex').write_text(''.join(rows) + "\\bottomrule\n")
+_m = rs.loc[_MAIN]
+# the yardstick: about as volatile and as persistent as the data, and it is the data of Section 7
+assert _yd['first'] == '1992Q1' and _yd['last'] == '2019Q4'
+assert abs(rs.loc['mix', 'sd_pi'] / _yd.sd_pi - 1) < 0.05 and abs(rs.loc['mix', 'ac_pi'] - _yd.ac_pi) < 0.1
+N['rs.yard.sd'] = f(_yd.sd_pi); N['rs.yard.ac'] = f(_yd.ac_pi)
+N['rs.mix.cp'] = f"{rs.loc['mix', 'size_costpush']:g}"; N['rs.mix.nr'] = f"{rs.loc['mix', 'size_natural']:g}"
+# 'shocks that pass leave credibility alone': the rows with passing cost-push shocks, and the yardstick
+for k_ in ('pass_1', 'pass_2', 'mix'):
+    assert rs.loc[k_, 'share_mean'] > 0.75 and rs.loc[k_, 'below_half'] < 0.10 and rs.loc[k_, 'below_star'] < 0.01
+    assert rs.loc[k_, 'sd_pi'] / rs.loc[k_, 'sd_pi_fixed'] < 1.10
+# 'persistence is what spends it': within each kind the time below one half rises with the size, the smallest
+# size of each persistent kind is harmless, and the largest has the share below one half most of the time
+for a_, b_, c_ in (('pers_025', 'pers_05', 'pers_1'), ('dem_05', 'dem_1', 'dem_15')):
+    assert rs.loc[a_, 'below_half'] < 0.005 and rs.loc[c_, 'below_half'] > 0.5
+    assert rs.loc[a_, 'below_half'] < rs.loc[b_, 'below_half'] < rs.loc[c_, 'below_half']
+    assert rs.loc[a_, 'sd_pi'] / rs.loc[a_, 'sd_pi_fixed'] < 1.05 and rs.loc[c_, 'sd_pi'] / rs.loc[c_, 'sd_pi_fixed'] > 2
+assert rs.loc['pass_1', 'below_half'] < rs.loc['pass_2', 'below_half']
+assert rs.loc['dem_05', 'share_min'] > 0.5                                   # 'never falls below one half'
+assert rs.loc['pers_1', 'size_costpush'] / rs.loc['pers_025', 'size_costpush'] == 4 and rs.loc['dem_15', 'size_natural'] / rs.loc['dem_05', 'size_natural'] == 3
+assert rs.loc['pers_1', 'size_costpush'] == 2 * rs.loc['pers_05', 'size_costpush'] and rs.loc['pass_2', 'size_costpush'] == 2.0   # 'at twice that size'
+assert 0.4 < rs.loc['pers_05', 'sd_pi'] / rs.loc['pass_2', 'sd_pi'] < 0.55         # 'half as volatile'
+assert rs.loc['pers_05', 'spell_half_mean'] > 8 and rs.loc['dem_1', 'spell_half_mean'] > 8   # 'spells that last years'
+# a persistent shock half the size does more than a passing one: 0.5 against 2
+assert rs.loc['pers_05', 'below_half'] - 2 * rs.loc['pers_05', 'se_below_half'] > rs.loc['pass_2', 'below_half'] + 2 * rs.loc['pass_2', 'se_below_half']
+assert rs.loc['pers_05', 'sd_pi'] < rs.loc['pass_2', 'sd_pi'] / 2                    # with inflation half as volatile
+# switching makes inflation more persistent in every row
+assert (_m.ac_pi > _m.ac_pi_fixed).all()
+# long spells: the longest spell below one half, in years
+N['rs.pers05.max.years'] = f(rs.loc['pers_05', 'spell_half_max'] / 4, 0)
+N['rs.dem15.max.years'] = f(rs.loc['dem_15', 'spell_half_max'] / 4, 0)
+N['rs.max.all'] = str(int(_m.spell_half_max.max()))
+assert rs.loc['dem_1', 'spell_half_mean'] > 3 * rs.loc['mix', 'spell_half_mean']       # 'the spells are long' under demand shocks
+# output is less volatile with switching when demand shocks are large
+assert rs.loc['dem_15', 'sd_y'] < rs.loc['dem_15', 'sd_y_fixed'] and rs.loc['dem_1', 'sd_y'] < rs.loc['dem_1', 'sd_y_fixed']
+# 'noise protects the anchor': the same demand shocks with passing cost-push shocks added
+assert rs.loc['mix', 'size_natural'] == rs.loc['dem_1', 'size_natural'] and rs.loc['mix', 'rho_u'] == 0
+assert rs.loc['mix', 'below_half'] + 2 * rs.loc['mix', 'se_below_half'] < rs.loc['dem_1', 'below_half'] - 2 * rs.loc['dem_1', 'se_below_half']
+assert rs.loc['mix', 'below_star'] + 2 * rs.loc['mix', 'se_below_star'] < rs.loc['dem_1', 'below_star'] - 2 * rs.loc['dem_1', 'se_below_star']
+# no attention cost: the share starts at one half and the target wins on average
+_nc = rs.loc['mix_nocost']
+assert not _nc.attention_cost and _nc.share_mean - 2 * _nc.se_share_mean > 0.6
+N['rs.nocost.share'] = f(_nc.share_mean); N['rs.nocost.half'] = _p(_nc.below_half)
+# what the rational agents know
+for k_ in ('pers_05', 'mix'):
+    t_ = 'rs.' + k_.replace('_', '')
+    for kn_ in ('others', 'naive'):
+        N[f'{t_}.{kn_}.half'] = _p(rs.loc[f'{k_}_{kn_}', 'below_half']); N[f'{t_}.{kn_}.share'] = f(rs.loc[f'{k_}_{kn_}', 'share_mean'])
+    assert abs(rs.loc[f'{k_}_others', 'below_half'] - rs.loc[k_, 'below_half']) < 0.01          # foresight of the switching: within a point
+assert rs.loc['pers_05_naive', 'below_half'] < rs.loc['pers_05', 'below_half'] and rs.loc['mix_naive', 'below_half'] > rs.loc['mix', 'below_half']
+N['rs.se.half.max'] = f(100 * _m.se_below_half.max(), 1); N['rs.se.share.max'] = f(_m.se_share_mean.max())
+N['rs.half.max'] = _p(_m.below_half.max())
+# the learner on the actual series, for the comparison with the yardstick row (evidence.py)
+assert abs(float(N['epi.share.mean.1992.2019']) - rs.loc['mix', 'share_mean']) < 0.1
 
 import re
 used = set(re.findall(r'\\N\{([^}]*)\}', (HERE / 'paper.tex').read_text(encoding='utf-8')))

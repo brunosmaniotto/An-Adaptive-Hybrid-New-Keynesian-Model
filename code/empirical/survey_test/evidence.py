@@ -234,6 +234,38 @@ for q in ('2019Q4', '2020Q4', '2021Q2', '2021Q3', '2021Q4', '2022Q2', '2022Q4', 
 E['share_mean_1992_2019'] = th.loc['1992Q1':'2019Q4'].mean()
 E['share_mean_2012_2019'] = th.loc['2012Q1':'2019Q4'].mean()
 E['share_min_2020_on'] = th.loc['2020Q1':].min()
+
+# The same comparison with a constant share: the formula of the model with the
+# share held fixed, shifted in the same way, nothing fitted after 2019. Two
+# constants are fixed in advance, the resting share of the calibration and the
+# learner's own average for 1992-2019. A grid then gives the constant that fits
+# 2021-23 best and the range of constants that fit it better than the rule.
+REST = 1.0 / (1.0 + math.exp(-G))
+
+
+def const_err(c, win, lam=0.0):
+    f = lam * d.spf_med + (1 - lam) * (c * 2.0 + (1 - c) * d.pi_lag)
+    g = f + (d.mich_med - f).loc[TRAIN[0]:TRAIN[1]].mean()
+    return (d.mich_med - g).loc[win[0]:win[1]].dropna()
+
+
+for tag, c in (('rest', REST), ('mean', E['share_mean_1992_2019'])):
+    e = const_err(c, EPI)
+    E[f'q_const_{tag}'] = c
+    E[f'q_rmse_const_{tag}'] = rmse(e)
+    E[f'q_within_half_const_{tag}'] = int((e.abs() < 0.5).sum())
+    E[f'q_err_onset_const_{tag}'] = e['2021Q2']
+    E[f'q_err_2022Q3_const_{tag}'] = e['2022Q3']
+    E[f'q_rmse_const_{tag}_avg'] = rmse(const_err(c, EPI, lam=0.35))       # with professionals for the rational third
+    E[f'train_rmse_const_{tag}'] = rmse(const_err(c, TRAIN))
+E['train_rmse_rule'] = rmse((d.mich_med - Q[('br', 'mich_med')]).loc[TRAIN[0]:TRAIN[1]].dropna())
+grid = [round(0.30 + 0.01 * j, 2) for j in range(71)]
+by_c = pd.Series({c: rmse(const_err(c, EPI)) for c in grid})
+better = by_c[by_c < E['q_rmse_br_med']]
+E['q_const_best'] = by_c.idxmin()
+E['q_rmse_const_best'] = by_c.min()
+E['q_const_beat_low'], E['q_const_beat_high'] = better.index.min(), better.index.max()
+E['q_const_beat_connected'] = float(len(better) == round(100 * (better.index.max() - better.index.min())) + 1)
 EP = pd.DataFrame([dict(key=k, value=round(float(v), 3)) for k, v in E.items()])
 
 out = ROOT / 'output' / 'empirical' / 'survey_test'

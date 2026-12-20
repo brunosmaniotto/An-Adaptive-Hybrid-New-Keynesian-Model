@@ -161,3 +161,29 @@ b.set_ylim(0, 1); b.set_ylabel('Share on the target rule'); b.legend(frameon=Fal
 fig.savefig(HERE / 'fig_2021.pdf', bbox_inches='tight')
 fig.savefig(HERE / 'fig_2021.png', dpi=140, bbox_inches='tight')
 print('fig_2021 written')
+
+
+# ---------------------------------------------------------------- a new shock every quarter: one century
+rs = np.load(R4 / 'repeated_shocks_paths.npz')
+ts = float(pd.read_csv(R4 / 'repeated_shocks.csv').theta_star.iloc[0])
+yr = np.arange(400) / 4.0
+fig, ax = plt.subplots(2, 2, figsize=(6.6, 4.4), sharex=True,
+                       gridspec_kw=dict(height_ratios=[1.4, 1.0], hspace=0.16, wspace=0.24))
+for j, (key, title) in enumerate((('mix', 'Shocks of the yardstick size'),
+                                  ('pers_05', 'Cost-push shocks with persistence 0.5'))):
+    a = ax[0, j]
+    a.axhline(2.0, color=MUTED, lw=0.7)
+    a.plot(yr, rs[f'{key}|pi_fixed'], color=ORANGE, lw=0.9, label='Share frozen at rest')
+    a.plot(yr, rs[f'{key}|pi'], color=BLUE, lw=0.9, label='Rule switching')
+    a.set_title(title, color=INK, fontsize=10); a.grid(axis='y', color=GRID, lw=0.6)
+    b = ax[1, j]
+    b.plot(yr, rs[f'{key}|theta'], color=BLUE, lw=1.4)
+    b.axhline(0.5, color=MUTED, lw=0.7, ls=(0, (5, 3))); b.axhline(ts, color=MUTED, lw=0.7, ls=(0, (1, 1.5)))
+    b.set_ylim(0, 1); b.grid(axis='y', color=GRID, lw=0.6); b.set_xlabel('Years')
+ax[0, 0].set_ylabel('Inflation, percent a year')
+ax[1, 0].set_ylabel('Share on the target rule')
+ax[0, 1].set_ylim(top=10.5)
+ax[0, 1].legend(frameon=False, fontsize=7.5, loc='upper left')
+fig.savefig(HERE / 'fig_repeated.pdf', bbox_inches='tight')
+fig.savefig(HERE / 'fig_repeated.png', dpi=140, bbox_inches='tight')
+print('fig_repeated written')
